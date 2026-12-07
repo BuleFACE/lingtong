@@ -1,0 +1,28 @@
+# 令通版本锁
+# 修改任何上游版本时，必须同步更新本文件、镜像清单和验收记录。
+
+project=lingtong
+release=0.1.0
+
+# 服务端
+synapse_version=1.166.0
+synapse_image=ghcr.io/element-hq/synapse@sha256:b425a347880b59350e76cee66da0a0aa68476b564c356952a9597f2e3fc2cfcc
+element_web_version=1.12.36
+element_web_base_image=ghcr.io/element-hq/element-web@sha256:8812792403c7b9f94c0cd433bd2eb8dd9f1eb8a7908261aece71c1d5e2540561
+element_web_lingtong_tag=1.12.36
+postgres_version=16-alpine
+redis_version=7-alpine
+coturn_version=4.19.2-r0
+synapse_admin_version=0.11.4
+
+# 运行时
+k3s_version=v1.30.6+k3s1
+node_version=22.23.2
+
+# 客户端
+electron_version=45.6.1
+matrix_seshat_version=6.0.1
+client_version=0.1.0
+
+# 安装器
+inno_setup=6.x

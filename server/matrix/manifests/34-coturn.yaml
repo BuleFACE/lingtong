@@ -1,0 +1,95 @@
+# 可选组件：Coturn（TURN/STUN 中继）。默认 COTURN_ENABLED=false；需要跨网段 VoIP 时再开。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coturn-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+data:
+  turnserver.conf: |-
+    listening-port=3478
+    tls-listening-port=5349
+    realm=${TURN_REALM}
+    use-auth-secret
+    static-auth-secret=${TURN_SECRET}
+    no-tls
+    no-dtls
+    fingerprint
+    lt-cred-mech
+    user-quota=20
+    total-quota=100
+    log-file=stdout
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-coturn
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: coturn
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-coturn
+  template:
+    metadata:
+      labels:
+        app: matrix-coturn
+    spec:
+      containers:
+        - name: coturn
+          image: ${IMAGE_PREFIX}/coturn:${IMAGE_TAG_COTURN}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3478
+              name: turn-tcp
+              protocol: TCP
+            - containerPort: 3478
+              name: turn-udp
+              protocol: UDP
+            - containerPort: 5349
+              name: turn-tls
+              protocol: TCP
+          volumeMounts:
+            - name: coturn-config
+              mountPath: /etc/coturn/turnserver.conf
+              subPath: turnserver.conf
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "500m"
+              memory: 512Mi
+      volumes:
+        - name: coturn-config
+          configMap:
+            name: coturn-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-coturn
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-coturn
+  ports:
+    - port: 3478
+      targetPort: 3478
+      name: turn-tcp
+      protocol: TCP
+    - port: 3478
+      targetPort: 3478
+      name: turn-udp
+      protocol: UDP
+    - port: 5349
+      targetPort: 5349
+      name: turn-tls
+      protocol: TCP

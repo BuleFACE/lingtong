@@ -1,0 +1,78 @@
+# 可选组件：Redis。默认 REDIS_ENABLED=false，不部署；启用 Synapse 共享缓存/多 worker 时再开。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+data:
+  redis.conf: |-
+    bind 0.0.0.0
+    port 6379
+    save 60 1
+    maxmemory 384mb
+    maxmemory-policy allkeys-lru
+    appendonly no
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: matrix-redis
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  serviceName: matrix-redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-redis
+  template:
+    metadata:
+      labels:
+        app: matrix-redis
+    spec:
+      containers:
+        - name: redis
+          image: ${IMAGE_PREFIX}/redis:${IMAGE_TAG_REDIS}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+              name: redis
+          volumeMounts:
+            - name: redis-config
+              mountPath: /etc/redis/redis.conf
+              subPath: redis.conf
+          command: ["redis-server", "/etc/redis/redis.conf"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "500m"
+              memory: 768Mi
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: redis-config
+          configMap:
+            name: redis-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-redis
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-redis
+  ports:
+    - port: 6379
+      targetPort: 6379

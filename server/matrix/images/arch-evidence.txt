@@ -1,0 +1,18 @@
+== dsh-matrix-coturn-latest-arm64.tar.gz ==
+config=blobs/sha256/551d22a8521b01e9284f8ac2743b3bd7a4b145d7fc5625bb496631f640c36e1b arch/os/variant=arm64 linux 
+"architecture":"arm64"
+== dsh-matrix-element-web-lingtong-1.12.36-arm64.tar.gz ==
+config=blobs/sha256/cafd4825a291c96629ca340be7c594a6bf906ea31daa498f8e469b003058a85c arch/os/variant=arm64 linux 
+"architecture":"arm64"
+== dsh-matrix-postgres-16-alpine-arm64.tar.gz ==
+config=blobs/sha256/31b7df755869f3d5b0a8a87e0f29ea85cac62a522f008681d304e311160d181f arch/os/variant=arm64 linux v8
+"architecture":"arm64"
+== dsh-matrix-redis-7-alpine-arm64.tar.gz ==
+config=blobs/sha256/eab78b9649d5ca8b91192621c91136c9c1465a81338fb686fbc02bac4dd851ae arch/os/variant=arm64 linux v8
+"architecture":"arm64"
+== dsh-matrix-synapse-1.166.0-arm64.tar.gz ==
+config=blobs/sha256/e838f9735ec2d77d39992c3484a0391dd6ab898286904c1a8e621d322ceb6ee1 arch/os/variant=arm64 linux 
+"architecture":"arm64"
+== dsh-matrix-synapse-admin-latest-arm64.tar.gz ==
+config=blobs/sha256/659613fcd5ba37b781d6133b5f6589accc83f97514c29911c2e52ad465849288 arch/os/variant=arm64 linux 
+"architecture":"arm64"

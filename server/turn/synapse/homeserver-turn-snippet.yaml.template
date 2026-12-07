@@ -1,0 +1,12 @@
+# =====================================================================
+# TURN/STUN 中继下发配置 —— 追加到 Synapse homeserver.yaml 末尾
+# 对应 coturn：192.168.66.10:3478（UDP/TCP）
+# 部署时把下方 turn_shared_secret 的占位符替换为与 coturn static-auth-secret 相同的值。
+# 注意：本片段不含真实密钥；真实值由 provision 脚本在 VM 本地注入，不入库。
+# =====================================================================
+turn_uris:
+  - "turn:192.168.66.10:3478?transport=udp"
+  - "turn:192.168.66.10:3478?transport=tcp"
+turn_shared_secret: "__TURN_STATIC_SECRET__"
+turn_user_lifetime: "3600s"
+turn_allow_guests: false

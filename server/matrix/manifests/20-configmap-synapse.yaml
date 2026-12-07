@@ -1,0 +1,78 @@
+# Synapse 主配置。部署脚本渲染 ${...} 占位后 apply。
+# 基线取自现网可用 homeserver.yaml（evidence/01），补齐 k3s 部署所需项；真实密钥来自 Secret 模板。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: synapse-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+data:
+  homeserver.yaml: |-
+    server_name: "${SERVER_NAME}"
+    public_baseurl: "${HOMESERVER_URL}/"
+    pid_file: /data/homeserver.pid
+
+    listeners:
+      - port: 8008
+        type: http
+        tls: false
+        bind_addresses: ["0.0.0.0"]
+        x_forwarded: true
+        resources:
+          - names: [client]
+            compress: false
+
+    database:
+      name: psycopg2
+      args:
+        user: ${POSTGRES_USER}
+        password: "${POSTGRES_PASSWORD}"
+        database: ${POSTGRES_DB}
+        host: matrix-postgres
+        port: 5432
+
+    media_store_path: /data/media_store
+    max_upload_size: 3G
+
+    enable_registration: ${ENABLE_REGISTRATION}
+    registration_shared_secret: "${REGISTRATION_SHARED_SECRET}"
+    enable_registration_without_verification: true
+    encryption_enabled_by_default_for_room_type: off
+    report_stats: false
+    macaroon_secret_key: "${MACAROON_SECRET}"
+    form_secret: "${MACAROON_SECRET}"
+    signing_key_path: "/data/${SERVER_NAME}.signing.key"
+    trusted_key_servers: []
+
+    # 内网刻意关闭联邦：不对外提供 8448，不与外部 Homeserver 互通
+    federation_domain_whitelist: []
+
+    rc_login:
+      address:
+        per_second: 2
+        burst_count: 10
+      account:
+        per_second: 2
+        burst_count: 10
+      failed_attempts:
+        per_second: 0.5
+        burst_count: 10
+    rc_registration:
+      address:
+        per_second: 2
+        burst_count: 10
+
+    auto_join_rooms:
+      - "#default:${SERVER_NAME}"
+    autocreate_auto_join_rooms: true
+    autocreate_auto_join_room_preset: public_chat
+
+    media_retention:
+      local_media_lifetime: 180d
+      remote_media_lifetime: 180d
+
+    # 可选 Redis 共享缓存/后端：仅 REDIS_ENABLED=true 时取消注释
+    # redis:
+    #   host: matrix-redis
+    #   port: 6379

@@ -1,0 +1,28 @@
+# =====================================================================
+# Coturn TURN/STUN 中继 —— 测试 VM 192.168.66.10
+#
+# 网络模式 host：relay 端口段 49152-49200/udp 必须直接绑定宿主网卡，
+# bridge 端口映射无法转发整段 UDP relay 端口，故不用 bridge。
+#
+# 离线口径：镜像 `dsh-matrix/coturn:latest` 由 `03-服务端-ARM64/images/`
+# 下的 `dsh-matrix-coturn-latest-arm64.tar.gz` 经 `01-load-images.sh`（或 docker load）
+# 预先导入；`pull_policy: never` 禁止运行期回公共仓库拉取。本目录下不要执行
+# `docker compose pull`。
+#
+# 配套配置：config/turnserver.conf（由 scripts/provision-coturn.sh 从
+# turnserver.conf.template 渲染，注入 secrets/turn-secret）。
+# =====================================================================
+services:
+  coturn:
+    image: dsh-matrix/coturn:latest
+    pull_policy: never
+    container_name: matrix-coturn
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - ./config/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --log-file=stdout

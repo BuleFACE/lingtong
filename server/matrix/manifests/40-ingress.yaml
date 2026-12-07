@@ -1,0 +1,45 @@
+# Ingress：Element Web 与 Synapse 经同一入口（Traefik，k3s 默认）暴露。
+# TLS 两条路径见 docs/ARM64离线部署手册.md §TLS：
+#   selfsigned  —— 部署脚本生成自签 CA/证书，写入 Secret matrix-tls
+#   internal    —— 使用内网 CA 签发的现成证书，提前放入 Secret matrix-tls
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: matrix-ingress
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+  annotations:
+    # k3s Traefik：强制 HTTPS 跳转（按需保留/删除）
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  tls:
+    - hosts:
+        - ${INGRESS_HOST}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: ${INGRESS_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: matrix-element
+                port:
+                  number: 8080
+          - path: /_matrix
+            pathType: Prefix
+            backend:
+              service:
+                name: matrix-synapse
+                port:
+                  number: 8008
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: matrix-synapse-admin
+                port:
+                  number: 80

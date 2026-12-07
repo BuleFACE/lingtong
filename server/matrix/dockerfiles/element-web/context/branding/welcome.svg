@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101825"/>
+      <stop offset="0.55" stop-color="#16202E"/>
+      <stop offset="1" stop-color="#0C1220"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.74" cy="0.26" r="0.55">
+      <stop offset="0" stop-color="#4D6BFE" stop-opacity="0.30"/>
+      <stop offset="0.45" stop-color="#7D93FF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#7D93FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.18" cy="0.82" r="0.5">
+      <stop offset="0" stop-color="#7D93FF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#7D93FF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect width="1920" height="1080" fill="url(#glowA)"/>
+  <rect width="1920" height="1080" fill="url(#glowB)"/>
+  <path d="M0 1080 L1920 1080 L1920 900 C1560 830 1180 940 860 930 C540 920 240 990 0 940 Z" fill="#0A0F1A" fill-opacity="0.55"/>
+</svg>

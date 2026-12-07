@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   令通 品牌补丁 v3
+   1) 登录/欢迎页收口（语言、底链、卡片）
+   2) Element 1.12 Compound 令牌：默认青绿 #007a61 / 黑色主按钮
+      改成品红副色 #4d6bfe（浅色）、#7d93ff（深色）
+      注意：Element 把令牌声明在 body 上，所以覆盖也必须落在 body
+   ========================================================================== */
+
+/* ---------- 1. 登录页收口 ---------- */
+
+select[class*="Language"],
+.mx_AuthFooter select,
+[class*="LanguageSelector"] {
+  display: none !important;
+}
+
+.mx_AuthFooter a[href*="element.io"],
+.mx_AuthFooter a[href*="matrix.org"],
+.mx_AuthFooter a[href*="vector.im"],
+.mx_AuthFooter a[href*="github.com"] {
+  display: none !important;
+}
+
+.mx_AuthFooter {
+  color: rgba(230, 234, 240, 0.45) !important;
+  font-size: 12px !important;
+}
+
+/* 登录卡片实底，避免半透明白叠在藏青底上发灰 */
+.mx_AuthPage_modalContent {
+  background: #ffffff !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(6, 12, 22, 0.35) !important;
+}
+
+.mx_Welcome .mx_Welcome_title {
+  color: #f4f6fa;
+}
+
+.mx_Login_forgot {
+  color: #2f49e0 !important;
+}
+
+/* ---------- 2. Compound 令牌（浅色，落在 body 上） ---------- */
+
+body {
+  --cpd-color-bg-action-primary-rest: #4d6bfe !important;
+  --cpd-color-bg-action-primary-hovered: #3d5af0 !important;
+  --cpd-color-bg-action-primary-pressed: #2f49e0 !important;
+  --cpd-color-bg-action-primary-disabled: #b9c6ff !important;
+
+  --cpd-color-bg-accent-rest: #4d6bfe !important;
+  --cpd-color-bg-accent-hovered: #3d5af0 !important;
+  --cpd-color-bg-accent-pressed: #2f49e0 !important;
+  --cpd-color-bg-accent-subtle: #eef1ff !important;
+  --cpd-color-bg-accent-selected: #eef1ff !important;
+
+  --cpd-color-text-action-accent: #2f49e0 !important;
+  --cpd-color-icon-accent-primary: #4d6bfe !important;
+  --cpd-color-icon-accent-tertiary: #4d6bfe !important;
+
+  --cpd-color-bg-badge-accent: #eef1ff !important;
+  --cpd-color-text-badge-accent: #2f49e0 !important;
+
+  --cpd-color-gradient-action-stop1: #b9c6ff !important;
+  --cpd-color-gradient-action-stop2: #7d93ff !important;
+  --cpd-color-gradient-action-stop3: #4d6bfe !important;
+  --cpd-color-gradient-action-stop4: #2f49e0 !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #b9c6ff 0%,
+    #7d93ff 33%,
+    #4d6bfe 66%,
+    #2f49e0 100%
+  ) !important;
+}
+
+/* ---------- 3. Compound 令牌（深色） ---------- */
+
+html[data-theme="dark"] body,
+body[data-theme="dark"],
+body.cpd-theme-dark {
+  --cpd-color-bg-action-primary-rest: #7d93ff !important;
+  --cpd-color-bg-action-primary-hovered: #7d93ff !important;
+  --cpd-color-bg-action-primary-pressed: #3d5af0 !important;
+
+  --cpd-color-bg-accent-rest: #7d93ff !important;
+  --cpd-color-bg-accent-hovered: #7d93ff !important;
+  --cpd-color-bg-accent-pressed: #3d5af0 !important;
+  --cpd-color-bg-accent-subtle: #1b2340 !important;
+  --cpd-color-bg-accent-selected: #1b2340 !important;
+
+  --cpd-color-text-action-accent: #93a7ff !important;
+  --cpd-color-icon-accent-primary: #7d93ff !important;
+  --cpd-color-icon-accent-tertiary: #7d93ff !important;
+
+  --cpd-color-bg-badge-accent: #1b2340 !important;
+  --cpd-color-text-badge-accent: #93a7ff !important;
+
+  --cpd-color-gradient-action-stop1: #9fb0ff !important;
+  --cpd-color-gradient-action-stop2: #7d93ff !important;
+  --cpd-color-gradient-action-stop3: #4d6bfe !important;
+  --cpd-color-gradient-action-stop4: #1f2f9e !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #9fb0ff 0%,
+    #7d93ff 33%,
+    #4d6bfe 66%,
+    #1f2f9e 100%
+  ) !important;
+}
+
+html[data-theme="dark"] .mx_AuthPage_modalContent,
+body[data-theme="dark"] .mx_AuthPage_modalContent {
+  background: #161c26 !important;
+}
+
+/* ---------- 4. 主按钮直接兜底（Compound 组件按 data-kind 区分） ---------- */
+button[data-kind="primary"]:not([role^="menuitem"]):not([class*="_item_"]) {
+  background-color: #4d6bfe !important;
+  color: #ffffff !important;
+}
+button[data-kind="primary"]:hover:not(:disabled):not([role^="menuitem"]):not([class*="_item_"]) {
+  background-color: #3d5af0 !important;
+}
+button[data-kind="primary"]:active:not(:disabled):not([role^="menuitem"]):not([class*="_item_"]) {
+  background-color: #2f49e0 !important;
+}
+html[data-theme="dark"] button[data-kind="primary"]:not([role^="menuitem"]):not([class*="_item_"]) {
+  background-color: #7d93ff !important;
+}
+
+/* ---------- 5. 设置页语言下拉：锁死简体中文 ---------- */
+[aria-label="Language"],
+[aria-label="语言"] {
+  display: none !important;
+}
+
+/* ---------- 6. 首页入口卡：不再整块橘红 ----------
+   这三张卡是 primary 面（.mx_HomePage_button_sendDm 等），铺满 #4d6bfe 太吵。
+   改成浅灰面 + 橘红图标，只有主按钮/未读/发送保留实色。
+   深色判定用 body 上的 cpd-theme-dark（Element 1.12 Compound 不用 data-theme）。 */
+[class*="mx_HomePage_button_"] {
+  background: #f4f5f7 !important;
+  color: #14181f !important;
+  box-shadow: inset 0 0 0 1px rgba(20, 24, 31, 0.1) !important;
+}
+
+[class*="mx_HomePage_button_"]:hover {
+  background: #eaecf0 !important;
+}
+
+[class*="mx_HomePage_button_"] svg {
+  color: #4d6bfe !important;
+}
+
+body.cpd-theme-dark [class*="mx_HomePage_button_"] {
+  background: #1d2430 !important;
+  color: #e6eaf0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+body.cpd-theme-dark [class*="mx_HomePage_button_"]:hover {
+  background: #232c39 !important;
+}
+
+body.cpd-theme-dark [class*="mx_HomePage_button_"] svg {
+  color: #7d93ff !important;
+}
+
+/* ---------- 7. 图标型主按钮：不铺底色 ----------
+   1.12 里 quick settings / 话题中心这类「图标+primary」默认是实心块，
+   左栏底部会出现两块彩色方块。改成透明底 + 中性图标色，只在 hover 给一层淡底，
+   橘红留给真正的主按钮和未读/发送。 */
+.mx_ThreadsActivityCentreButton[data-kind="primary"],
+.mx_QuickSettingsButton[data-kind="primary"] {
+  background: transparent !important;
+  color: #5a6472 !important;
+}
+
+.mx_ThreadsActivityCentreButton[data-kind="primary"]:hover,
+.mx_QuickSettingsButton[data-kind="primary"]:hover {
+  background: rgba(77, 107, 254, 0.10) !important;
+  color: #14181f !important;
+}
+
+body.cpd-theme-dark .mx_ThreadsActivityCentreButton[data-kind="primary"],
+body.cpd-theme-dark .mx_QuickSettingsButton[data-kind="primary"] {
+  background: transparent !important;
+  color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark .mx_ThreadsActivityCentreButton[data-kind="primary"]:hover,
+body.cpd-theme-dark .mx_QuickSettingsButton[data-kind="primary"]:hover {
+  background: rgba(125, 147, 255, 0.16) !important;
+  color: #e6eaf0 !important;
+}
+
+/* ---------- 8. 房间列表头上的圆形主操作：同样不填色 ----------
+   这两个 28px 圆钮没有稳定类名（Element 用 CSS-in-JS 哈希），
+   用「容器哈希 + 可访问名」双保险；升级 Element 后若又变回实心，改这里即可。 */
+[class*="_header_1b9rm_"] [data-kind="primary"],
+[data-kind="primary"][aria-label="房间选项"] {
+  background: transparent !important;
+  color: #5a6472 !important;
+  box-shadow: none !important;
+}
+
+[class*="_header_1b9rm_"] [data-kind="primary"]:hover,
+[data-kind="primary"][aria-label="房间选项"]:hover {
+  background: rgba(77, 107, 254, 0.10) !important;
+  color: #14181f !important;
+}
+
+body.cpd-theme-dark [class*="_header_1b9rm_"] [data-kind="primary"],
+body.cpd-theme-dark [data-kind="primary"][aria-label="房间选项"] {
+  background: transparent !important;
+  color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark [class*="_header_1b9rm_"] [data-kind="primary"]:hover,
+body.cpd-theme-dark [data-kind="primary"][aria-label="房间选项"]:hover {
+  background: rgba(125, 147, 255, 0.16) !important;
+  color: #e6eaf0 !important;
+}
+
+
+/* ---------- 9. 去掉 Element 1.12 的"磨砂边"容器 ----------
+   这一层是 _glass_ 那套容器：底色 rgba(5,46,97,.12)、36px 圆角，并给内层留了 12px 内边距。
+   深色背景上算装饰，但落在白卡/弹窗上就变成一圈浅灰描边，视觉上就是"卡片外面又套了一层"
+   （用户说的"分成四层"就是这个 + 内层卡片自己的 1px 描边）。
+   注意：不能用 display:none —— 认证页的卡片本身就在这层里面，隐藏会把卡片一起干掉。
+   正解是把它变透明、去掉内边距，只保留它的版式职责。 */
+[class*="_glass_"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+/* 内层卡片与外层统一圆角，避免出现"大圆角套小圆角"的二次弧 */
+[class*="_glass_"] > * {
+  border-radius: 24px;
+}
+
+/* 认证卡片本身：去掉描边，阴影统一成壳体那一套 */
+.mx_AuthPage_modalContent {
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: #ffffff !important;
+  box-shadow: 0 5px 12px rgba(6, 12, 22, 0.22), 0 1px 2px rgba(6, 12, 22, 0.12) !important;
+}
+
+.mx_AuthPage_modalContent .mx_Welcome,
+.mx_AuthPage_modalContent .mx_Login {
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+/* ---------- 10. 图标按钮不再铺实色 ----------
+   Element 1.12 把「房间选项 / 通知选项 / 更多选项 / 视频通话 / 语音通话 / 消息列 / 房间信息 / 附件」
+   这些都给了 data-kind="primary"，于是被第 2 节的品牌色灌成橘红实心圆，非常吵。
+   统一改成透明底 + 中性图标色，hover 只给一层很淡的底；实色只留给真正的主按钮（发送、邀请、创建）。
+   类名是 CSS-in-JS 哈希（_icon-button_xxxxx_8），用 _icon-button_ 前缀匹配；
+   发送键单独排掉，它需要保留实色。 */
+button[class*="_icon-button_"][data-kind="primary"]:not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]) {
+  background: transparent !important;
+  color: #5a6472 !important;
+  box-shadow: none !important;
+}
+
+button[class*="_icon-button_"][data-kind="primary"]:not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]):hover {
+  background: rgba(77, 107, 254, 0.10) !important;
+  color: #14181f !important;
+}
+
+button[class*="_icon-button_"][data-kind="primary"]:not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]):active {
+  background: rgba(77, 107, 254, 0.18) !important;
+}
+
+body.cpd-theme-dark button[class*="_icon-button_"][data-kind="primary"]:not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]) {
+  background: transparent !important;
+  color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark button[class*="_icon-button_"][data-kind="primary"]:not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]):hover {
+  background: rgba(125, 147, 255, 0.18) !important;
+  color: #e6eaf0 !important;
+}
+
+/* 房间列表每行的两个小圆钮（更多选项 / 通知选项）尺寸更小，同上处理，
+   这里再兜一层，防止它们因为父级 hover 样式重新拿回实色。 */
+[class*="_room-list-item_"] button[data-kind="primary"],
+[class*="_room-list-item_"] button[data-kind="primary"]:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 11. 房间头部给自绘标题栏让位 ----------
+   壳把最小化/最大化/关闭画在窗口右上角（约 124x40）。Element 的房间头部按钮
+   （视频通话 / 消息列 / 房间信息）正好压在这块下面，会出现「按钮和标题栏按钮重叠」。
+   给头部右侧留出 132px，让这些按钮整体左移。 */
+.mx_RoomHeader {
+  padding-right: 132px !important;
+  box-sizing: border-box !important;
+}
+
+/* 右侧「房间信息」面板打开后，窗口右上角的最小化/最大化/关闭已经压在这块面板的标题行上，
+   房间头部不必再为它们让位；继续留 132px 会在头像簇和面板之间空出一大块白。
+   面板在场时把右侧内边距收回到与左侧对称的 18px。 */
+.mx_RoomView:has(.mx_RightPanel) .mx_RoomHeader {
+  padding-right: 18px !important;
+}
+
+/* 房间列表头部（空间名那一行）在窗口左侧，不受影响；但空间设置这类大弹窗
+   也贴着窗口顶部，给它同样的右侧留白，避免弹窗里的关闭键钻到标题栏底下。 */
+.mx_Dialog_wrapper {
+  padding-top: 8px !important;
+}
+
+/* ---------- 12. 输入框焦点不再用橘红 ----------
+   1.12 的老式 .mx_Field 在 focus 时把边框和浮起标签取成 accent 色（我们改成了橘红），
+   于是「点了输入框」看起来像「填错了」——红色在表单语境里就是校验错误。
+   焦点统一改成藏青，错误态仍然保留红（那是 --cpd-color-border-critical-*，没动）。 */
+.mx_Field:focus-within,
+.mx_Field_focused {
+  border-color: #16202e !important;
+}
+
+.mx_Field:focus-within > label,
+.mx_Field:focus-within > .mx_Field_label,
+.mx_Field_focused > label,
+.mx_Field_focused > .mx_Field_label {
+  color: #16202e !important;
+}
+
+.mx_Field:focus-within > input,
+.mx_Field:focus-within > textarea {
+  color: #14181f !important;
+}
+
+body.cpd-theme-dark .mx_Field:focus-within,
+body.cpd-theme-dark .mx_Field_focused {
+  border-color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark .mx_Field:focus-within > label,
+body.cpd-theme-dark .mx_Field:focus-within > .mx_Field_label {
+  color: #9aa5b4 !important;
+}
+
+/* 登录页「忘记密码」原来也是橘红，跟着中性化，避免整页只有一个红字最扎眼 */
+.mx_Login_forgot {
+  color: #5a6472 !important;
+}
+
+.mx_Login_forgot:hover {
+  color: #14181f !important;
+}
+
+/* ---------- 13. 弹窗遮罩稍加深 ----------
+   房间选项 / 新建房间这类弹窗会盖住几乎整个界面，遮罩太浅时看起来像「窗口换了一屏」。
+   把遮罩加深一点，明确「这是浮在上面的弹窗」。 */
+.mx_Dialog_background {
+  background-color: rgba(9, 14, 22, 0.42) !important;
+}
+/* ---------- 14. 菜单项 / 侧栏条目不要被 primary 灌成实心红 ----------
+   房间信息抽屉里的「收藏 / 邀请 / 人员 / 消息列 / 已置顶的消息 / 文件 / 扩展 /
+   复制链接 / 投票 / 导出聊天 / 设置」，在 DOM 里是 role="menuitem*" + data-kind="primary"
+   的条目（类名 _item_xxxxx_8），和第 2 节的「主按钮=橘红」撞上了，整块铺成红色。
+   主色只该出现在真正的按钮上，列表条目一律透明底 + 正常文字色。 */
+[role^="menuitem"][data-kind="primary"],
+button[class*="_item_"][data-kind="primary"] {
+  background: transparent !important;
+  color: #14181f !important;
+  box-shadow: none !important;
+}
+
+[role^="menuitem"][data-kind="primary"]:hover,
+button[class*="_item_"][data-kind="primary"]:hover {
+  background: rgba(77, 107, 254, 0.10) !important;
+}
+
+[role^="menuitem"][data-kind="primary"]:disabled,
+button[class*="_item_"][data-kind="primary"]:disabled {
+  background: transparent !important;
+  color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark [role^="menuitem"][data-kind="primary"],
+body.cpd-theme-dark button[class*="_item_"][data-kind="primary"] {
+  background: transparent !important;
+  color: #e6eaf0 !important;
+}
+
+body.cpd-theme-dark [role^="menuitem"][data-kind="primary"]:hover,
+body.cpd-theme-dark button[class*="_item_"][data-kind="primary"]:hover {
+  background: rgba(125, 147, 255, 0.16) !important;
+}
+
+/* ---------- 15. 右侧房间信息抽屉给自绘标题栏让位 ----------
+   抽屉（.mx_RightPanel）宽 320，它的卡片头 .mx_BaseCard_header 从窗口顶边开始，
+   搜索框和关闭键正好压在最小化/最大化/关闭下面。把头抬高 34px，内容整体下移，
+   空出来的那条留给标题栏按钮。 */
+.mx_RightPanel .mx_BaseCard_header {
+  padding-top: 34px !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* ---------- 16. 红色只留给真正危险的动作 ----------
+   「离开房间」在 Element 里也挂 data-kind="critical"，和「举报房间」同色，
+   一列红字看着像整块都是危险操作。离开房间改中性色，举报保持红。 */
+body {
+  /* 文字链接型强调色从橘红改回藏青，避免「更改密码」「了解更多」这类字全变红 */
+  --cpd-color-text-action-accent: #16202e !important;
+  --cpd-color-text-action-accent-hovered: #0b1220 !important;
+}
+
+body.cpd-theme-dark {
+  --cpd-color-text-action-accent: #e6eaf0 !important;
+  --cpd-color-text-action-accent-hovered: #ffffff !important;
+}
+
+.mx_RoomSummaryCard_leave,
+.mx_RoomSummaryCard_leave span,
+.mx_RoomSummaryCard_leave svg {
+  color: #5a6472 !important;
+}
+
+.mx_RoomSummaryCard_leave:hover,
+.mx_RoomSummaryCard_leave:hover span,
+.mx_RoomSummaryCard_leave:hover svg {
+  color: #14181f !important;
+}
+
+body.cpd-theme-dark .mx_RoomSummaryCard_leave,
+body.cpd-theme-dark .mx_RoomSummaryCard_leave span,
+body.cpd-theme-dark .mx_RoomSummaryCard_leave svg {
+  color: #9aa5b4 !important;
+}
+/* ---------- 17. 去掉视频通话 / 语音通话 ----------
+   内网这套 IM 不接 TURN/SFU，通话按钮点了也是空的，留在房间头部只会让人误点。
+   房间头部那两个图标按钮用 aria-label 定位（类名是哈希，不稳）。 */
+button[aria-label="视频通话"],
+button[aria-label="语音通话"],
+button[aria-label="开始视频通话"],
+button[aria-label="开始语音通话"],
+[class*="mx_RoomHeader"] button[aria-label*="通话"],
+[class*="VoiceChannel"] {
+  display: none !important;
+}
+/* ---------- 18. 主题色改暖黄（替代橘红） ----------
+   橘红在浅底上饱和度太高，加上红色在表单/状态语境里天然像「出错」，整屏看着紧张。
+   改成低饱和的暖黄：实心按钮用 #FFD666 配深墨字，图标/点缀用琥珀 #B07A00 保证可读，
+   淡黄只用在选中态与徽标底。红色只留给 Element 自己的 critical（举报、删除、错误）。 */
+body {
+  --cpd-color-bg-action-primary-rest: #ffd666 !important;
+  --cpd-color-bg-action-primary-hovered: #ffc94d !important;
+  --cpd-color-bg-action-primary-pressed: #f0b429 !important;
+  --cpd-color-bg-action-primary-disabled: #fff0c2 !important;
+
+  --cpd-color-bg-accent-rest: #ffd666 !important;
+  --cpd-color-bg-accent-hovered: #ffc94d !important;
+  --cpd-color-bg-accent-pressed: #f0b429 !important;
+  --cpd-color-bg-accent-subtle: #fff8e1 !important;
+  --cpd-color-bg-accent-selected: #fff3cd !important;
+
+  --cpd-color-icon-accent-primary: #b07a00 !important;
+  --cpd-color-icon-accent-tertiary: #b07a00 !important;
+
+  --cpd-color-bg-badge-accent: #fff3cd !important;
+  --cpd-color-text-badge-accent: #7a5200 !important;
+
+  --cpd-color-gradient-action-stop1: #ffe9a8 !important;
+  --cpd-color-gradient-action-stop2: #ffd666 !important;
+  --cpd-color-gradient-action-stop3: #f7c13c !important;
+  --cpd-color-gradient-action-stop4: #e5a928 !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #ffe9a8 0%,
+    #ffd666 40%,
+    #f7c13c 75%,
+    #e5a928 100%
+  ) !important;
+}
+
+/* 黄色底上白字会糊掉，主按钮文字统一改深墨 */
+button[data-kind="primary"] {
+  color: #1b1d22 !important;
+}
+
+button[data-kind="primary"] svg {
+  color: #1b1d22 !important;
+}
+
+/* 首页三张入口卡：橘红图标换琥珀，黄底图标在浅灰卡上要压深才看得清 */
+[class*="mx_HomePage_button_"] svg {
+  color: #b07a00 !important;
+}
+
+/* 深色主题：黄要提亮，底要压深，避免荧光感 */
+body.cpd-theme-dark {
+  --cpd-color-bg-action-primary-rest: #ffc94d !important;
+  --cpd-color-bg-action-primary-hovered: #ffd666 !important;
+  --cpd-color-bg-action-primary-pressed: #e5a928 !important;
+  --cpd-color-bg-action-primary-disabled: #4a3b12 !important;
+
+  --cpd-color-bg-accent-rest: #ffc94d !important;
+  --cpd-color-bg-accent-hovered: #ffd666 !important;
+  --cpd-color-bg-accent-pressed: #e5a928 !important;
+  --cpd-color-bg-accent-subtle: #3a2e12 !important;
+  --cpd-color-bg-accent-selected: #4a3b12 !important;
+
+  --cpd-color-icon-accent-primary: #ffd666 !important;
+  --cpd-color-icon-accent-tertiary: #ffd666 !important;
+
+  --cpd-color-bg-badge-accent: #3a2e12 !important;
+  --cpd-color-text-badge-accent: #ffd666 !important;
+
+  --cpd-color-gradient-action-stop1: #ffe9a8 !important;
+  --cpd-color-gradient-action-stop2: #ffd666 !important;
+  --cpd-color-gradient-action-stop3: #ffc94d !important;
+  --cpd-color-gradient-action-stop4: #c9922a !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #ffe9a8 0%,
+    #ffd666 40%,
+    #ffc94d 75%,
+    #c9922a 100%
+  ) !important;
+}
+
+body.cpd-theme-dark button[data-kind="primary"] {
+  color: #1b1d22 !important;
+}
+
+body.cpd-theme-dark [class*="mx_HomePage_button_"] svg {
+  color: #ffd666 !important;
+}
+
+/* 抽屉头部：标题栏占 40px（12..52），头部内容要整体让到 56 之后，
+   否则搜索框上沿会和 — □ × 叠在一起（现在 34 还不够）。 */
+.mx_RightPanel .mx_BaseCard_header {
+  padding-top: 56px !important;
+}
+/* ---------- 19. 抽屉顶部：把预留的空白带做成标题，别留一块白 ----------
+   padding-top:56px 只是把内容让开标题栏，顶部会剩一条空白的带子，看着"少了一块"。
+   在这条带子里放一个「房间信息」小标题，既解释了这个空白，也和整窗左上角对齐。 */
+.mx_RoomSummaryCard .mx_BaseCard_header {
+  position: relative !important;
+}
+
+.mx_RoomSummaryCard .mx_BaseCard_header::before {
+  content: "房间信息";
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #5a6472;
+  pointer-events: none;
+}
+
+body.cpd-theme-dark .mx_RoomSummaryCard .mx_BaseCard_header::before {
+  color: #9aa5b4;
+}
+
+/* 提示条上的按钮（如「验证此设备 → 继续」）Element 用 critical 红，读起来像危险操作。
+   这里只把 toast 里的 critical 换成主题黄，抽屉里的「举报」不受影响。 */
+.mx_Toast button[data-kind="critical"] {
+  background: #ffd666 !important;
+  color: #1b1d22 !important;
+}
+
+.mx_Toast button[data-kind="critical"]:hover {
+  background: #ffc94d !important;
+}
+
+body.cpd-theme-dark .mx_Toast button[data-kind="critical"] {
+  background: #ffc94d !important;
+  color: #1b1d22 !important;
+}
+/* ---------- 20. 抽屉自带关闭键收敛成幽灵键 ----------
+   和标题栏的 × 靠得不远，实心圆底会显得第三个"叉"。改成无底、灰色图形，hover 才出淡底。 */
+.mx_RightPanel .mx_BaseCard_header button[data-kind="secondary"],
+.mx_RightPanel .mx_BaseCard_header button[data-kind="primary"] {
+  background: transparent !important;
+  color: #5a6472 !important;
+}
+
+.mx_RightPanel .mx_BaseCard_header button[data-kind="secondary"]:hover,
+.mx_RightPanel .mx_BaseCard_header button[data-kind="primary"]:hover {
+  background: rgba(77, 107, 254, 0.10) !important;
+  color: #14181f !important;
+}
+
+body.cpd-theme-dark .mx_RightPanel .mx_BaseCard_header button[data-kind="secondary"],
+body.cpd-theme-dark .mx_RightPanel .mx_BaseCard_header button[data-kind="primary"] {
+  color: #9aa5b4 !important;
+}
+
+body.cpd-theme-dark .mx_RightPanel .mx_BaseCard_header button[data-kind="secondary"]:hover,
+body.cpd-theme-dark .mx_RightPanel .mx_BaseCard_header button[data-kind="primary"]:hover {
+  background: rgba(125, 147, 255, 0.16) !important;
+  color: #e6eaf0 !important;
+}
+/* Toast 的类名在不同构建里落点不同（mx_Toast / ToastContainer 等），这里放宽匹配，
+   确保「验证此设备 → 继续」这类提示条的主按钮不再是大红块。 */
+[class*="Toast"] button[data-kind="critical"],
+[class*="toast"] button[data-kind="critical"] {
+  background: #ffd666 !important;
+  color: #1b1d22 !important;
+}
+
+[class*="Toast"] button[data-kind="critical"]:hover,
+[class*="toast"] button[data-kind="critical"]:hover {
+  background: #ffc94d !important;
+}
+
+body.cpd-theme-dark [class*="Toast"] button[data-kind="critical"],
+body.cpd-theme-dark [class*="toast"] button[data-kind="critical"] {
+  background: #ffc94d !important;
+  color: #1b1d22 !important;
+}
+/* 该提示条的主按钮实测挂的是 data-kind="primary" 但用了 danger 底色（rgb(249,81,63)），
+   上面的 critical 规则没覆盖到，这里补一条 primary。 */
+.mx_Toast button[data-kind="primary"],
+.mx_Toast button[data-kind="critical"] {
+  background: #ffd666 !important;
+  color: #1b1d22 !important;
+  border: none !important;
+}
+
+.mx_Toast button[data-kind="primary"]:hover,
+.mx_Toast button[data-kind="critical"]:hover {
+  background: #ffc94d !important;
+}
+
+body.cpd-theme-dark .mx_Toast button[data-kind="primary"],
+body.cpd-theme-dark .mx_Toast button[data-kind="critical"] {
+  background: #ffc94d !important;
+  color: #1b1d22 !important;
+}
+/* ---------- 22. 主题色定稿：豆包蓝 ----------
+   需求反复：橘红太扎眼 → 暖黄（像没用主色）→ 用户最终指定「豆包同款蓝」。
+   豆包蓝 ≈ #4D6BFE：饱和度中等偏柔和，白字对比度约 4.9:1，够用且不刺眼。
+   选中态、徽标、图标全部跟随，红色只留给 Element 自己的 critical（举报/删除/错误）。 */
+body {
+  --cpd-color-bg-action-primary-rest: #4d6bfe !important;
+  --cpd-color-bg-action-primary-hovered: #3d5af0 !important;
+  --cpd-color-bg-action-primary-pressed: #2f49e0 !important;
+  --cpd-color-bg-action-primary-disabled: #c9d3ff !important;
+
+  --cpd-color-bg-accent-rest: #4d6bfe !important;
+  --cpd-color-bg-accent-hovered: #3d5af0 !important;
+  --cpd-color-bg-accent-pressed: #2f49e0 !important;
+  --cpd-color-bg-accent-subtle: #eef1ff !important;
+  --cpd-color-bg-accent-selected: #e4e9ff !important;
+
+  --cpd-color-icon-accent-primary: #4d6bfe !important;
+  --cpd-color-icon-accent-tertiary: #4d6bfe !important;
+
+  --cpd-color-bg-badge-accent: #e4e9ff !important;
+  --cpd-color-text-badge-accent: #2f49e0 !important;
+
+  --cpd-color-gradient-action-stop1: #7d93ff !important;
+  --cpd-color-gradient-action-stop2: #4d6bfe !important;
+  --cpd-color-gradient-action-stop3: #3d5af0 !important;
+  --cpd-color-gradient-action-stop4: #2f49e0 !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #7d93ff 0%,
+    #4d6bfe 45%,
+    #3d5af0 80%,
+    #2f49e0 100%
+  ) !important;
+}
+
+/* 蓝底配白字；主按钮文字/图标不再用深墨 */
+button[data-kind="primary"],
+button[data-kind="primary"] svg {
+  color: #ffffff !important;
+}
+
+[class*="mx_HomePage_button_"] svg {
+  color: #4d6bfe !important;
+}
+
+/* 左栏空间/主页选中时的圆环：原来是近黑 #1b1d22，看着像"没上色"，改成品牌蓝 */
+.mx_SpaceButton_active .mx_SpaceButton_selectionWrapper {
+  border-color: #4d6bfe !important;
+}
+
+/* 提示条按钮跟随主题 */
+.mx_Toast button[data-kind="primary"],
+.mx_Toast button[data-kind="critical"],
+[class*="Toast"] button[data-kind="critical"] {
+  background: #4d6bfe !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.mx_Toast button[data-kind="primary"]:hover,
+.mx_Toast button[data-kind="critical"]:hover {
+  background: #3d5af0 !important;
+}
+
+/* 深色主题：蓝提亮一档，避免在深底上发闷 */
+body.cpd-theme-dark {
+  --cpd-color-bg-action-primary-rest: #5b78ff !important;
+  --cpd-color-bg-action-primary-hovered: #4d6bfe !important;
+  --cpd-color-bg-action-primary-pressed: #3d5af0 !important;
+  --cpd-color-bg-action-primary-disabled: #2a3560 !important;
+
+  --cpd-color-bg-accent-rest: #5b78ff !important;
+  --cpd-color-bg-accent-hovered: #4d6bfe !important;
+  --cpd-color-bg-accent-pressed: #3d5af0 !important;
+  --cpd-color-bg-accent-subtle: #1c2447 !important;
+  --cpd-color-bg-accent-selected: #24305c !important;
+
+  --cpd-color-icon-accent-primary: #8ba0ff !important;
+  --cpd-color-icon-accent-tertiary: #8ba0ff !important;
+
+  --cpd-color-bg-badge-accent: #24305c !important;
+  --cpd-color-text-badge-accent: #b9c6ff !important;
+}
+
+body.cpd-theme-dark .mx_SpaceButton_active .mx_SpaceButton_selectionWrapper {
+  border-color: #5b78ff !important;
+}
+
+body.cpd-theme-dark [class*="mx_HomePage_button_"] svg {
+  color: #8ba0ff !important;
+}
+
+body.cpd-theme-dark .mx_Toast button[data-kind="primary"],
+body.cpd-theme-dark .mx_Toast button[data-kind="critical"] {
+  background: #5b78ff !important;
+  color: #ffffff !important;
+}
+/* ---------- 23. 收口：橙色残留、气泡淡绿、头像淡绿 → 全量豆包蓝 ----------
+   三个问题的根因各不相同，统一在这里处理，避免再和前面的历史章节打架：
+   1) 「人员 → 邀请」还是红/橙：第 4 节给 button[data-kind="primary"] 直接写了 #4d6bfe 的实底，
+      第 22 节只改了颜色没改底色，所以实心按钮仍拿旧橘红。这里把实底也改成品牌蓝。
+   2) 消息气泡淡绿：Element 1.12 的气泡底色直接取 --cpd-color-green-300（浅色 #e3f7ed）。
+      只在消息列表作用域里改这个变量，避免影响 success 提示这类语义绿。
+   3) 顶部「空间成员头像堆」淡绿：头像是按 --cpd-color-bg-decorative-1..6 取色的，
+      lime/cyan/orange 这几档都是绿系。全部换成一组蓝阶，仍保留 6 档深浅差异。 */
+
+/* 1) 实心主按钮：底色/文字/图标统一品牌蓝（顺序放在最后，压过第 4 节的橘红实底） */
+button[data-kind="primary"] {
+  background-color: #4d6bfe !important;
+  color: #ffffff !important;
+}
+
+button[data-kind="primary"]:hover:not(:disabled) {
+  background-color: #3d5af0 !important;
+}
+
+button[data-kind="primary"]:active:not(:disabled) {
+  background-color: #2f49e0 !important;
+}
+
+button[data-kind="primary"]:disabled {
+  background-color: #c9d3ff !important;
+  color: #ffffff !important;
+}
+
+button[data-kind="primary"] svg {
+  color: #ffffff !important;
+}
+
+/* 人员面板里那颗整行邀请键（Element 用 primary 实底 + 图标） */
+.mx_MemberList button[data-kind="primary"],
+.mx_MemberList_invite,
+.mx_UserInfo button[data-kind="primary"] {
+  background-color: #4d6bfe !important;
+  color: #ffffff !important;
+}
+
+.mx_MemberList button[data-kind="primary"]:hover,
+.mx_MemberList_invite:hover {
+  background-color: #3d5af0 !important;
+}
+
+body.cpd-theme-dark button[data-kind="primary"] {
+  background-color: #5b78ff !important;
+  color: #ffffff !important;
+}
+
+body.cpd-theme-dark button[data-kind="primary"]:hover:not(:disabled) {
+  background-color: #4d6bfe !important;
+}
+
+body.cpd-theme-dark button[data-kind="primary"]:disabled {
+  background-color: #2a3560 !important;
+}
+
+/* 2) 消息气泡：把时间线作用域里的 green-300 换成浅蓝，气泡并不是语义绿 */
+.mx_RoomView_MessageList,
+.mx_EventTile,
+.mx_EventTile_line {
+  --cpd-color-green-300: #e1e8ff !important;
+  --cpd-color-green-200: #eef1ff !important;
+}
+
+/* 双保险：bubble 布局下直接给气泡面上色（类名是构建哈希，用 mx_ 老类名兜底） */
+.mx_EventTile[data-event-layout="bubble"] .mx_EventTile_line,
+.mx_EventTile_line.mx_EventTile_bubble {
+  background-color: #eef1ff !important;
+}
+
+body.cpd-theme-dark .mx_RoomView_MessageList,
+body.cpd-theme-dark .mx_EventTile,
+body.cpd-theme-dark .mx_EventTile_line {
+  --cpd-color-green-300: #212a52 !important;
+  --cpd-color-green-200: #1a2242 !important;
+}
+
+body.cpd-theme-dark .mx_EventTile[data-event-layout="bubble"] .mx_EventTile_line,
+body.cpd-theme-dark .mx_EventTile_line.mx_EventTile_bubble {
+  background-color: #1f2749 !important;
+}
+
+/* 3) 头像 / 成员头像堆：decorative 1..6 全部换成蓝阶（浅色） */
+body {
+  --cpd-color-bg-decorative-1: #e4e9ff !important;
+  --cpd-color-bg-decorative-2: #dbe3ff !important;
+  --cpd-color-bg-decorative-3: #cfdaff !important;
+  --cpd-color-bg-decorative-4: #c4d1ff !important;
+  --cpd-color-bg-decorative-5: #eef1ff !important;
+  --cpd-color-bg-decorative-6: #d5ddff !important;
+
+  --cpd-color-text-decorative-1: #2f49e0 !important;
+  --cpd-color-text-decorative-2: #2f49e0 !important;
+  --cpd-color-text-decorative-3: #2438c4 !important;
+  --cpd-color-text-decorative-4: #2438c4 !important;
+  --cpd-color-text-decorative-5: #3d5af0 !important;
+  --cpd-color-text-decorative-6: #2438c4 !important;
+}
+
+/* 深色主题：蓝阶压深，文字提亮 */
+body.cpd-theme-dark {
+  --cpd-color-bg-decorative-1: #2b3563 !important;
+  --cpd-color-bg-decorative-2: #303b6d !important;
+  --cpd-color-bg-decorative-3: #354178 !important;
+  --cpd-color-bg-decorative-4: #2a3462 !important;
+  --cpd-color-bg-decorative-5: #232c55 !important;
+  --cpd-color-bg-decorative-6: #313c70 !important;
+
+  --cpd-color-text-decorative-1: #c6d1ff !important;
+  --cpd-color-text-decorative-2: #c6d1ff !important;
+  --cpd-color-text-decorative-3: #d3dcff !important;
+  --cpd-color-text-decorative-4: #c6d1ff !important;
+  --cpd-color-text-decorative-5: #d3dcff !important;
+  --cpd-color-text-decorative-6: #c6d1ff !important;
+}
+
+
+/* ==========================================================================
+   24. 残余暖色清零（v24）
+
+   背景：第 2 节与第 19 节分别留过"品红 #f9513f"和"暖黄 #ffd666"两套 accent 令牌，
+   颜色都被后面覆盖，但**令牌值**还是暖色，于是任何走 accent 语义的小部件
+   （提及药丸、徽标、链接强调色、渐变按钮）依旧冒红/黄出来，看起来就是"哪哪都不对"。
+   这里在文件末尾统一重declare 一遍，靠"后写覆盖 + !important"把它们全部收到品牌蓝。
+   危险/错误语义（删除、离开、报错）不在本清单内，保持原色，避免让人误判风险等级。
+   ========================================================================== */
+body {
+  --cpd-color-bg-action-primary-rest: #4d6bfe !important;
+  --cpd-color-bg-action-primary-hovered: #3d5af0 !important;
+  --cpd-color-bg-action-primary-pressed: #2f49e0 !important;
+  --cpd-color-bg-action-primary-disabled: #c6d1ff !important;
+  --cpd-color-text-on-solid-primary: #ffffff !important;
+
+  --cpd-color-bg-accent-rest: #4d6bfe !important;
+  --cpd-color-bg-accent-hovered: #3d5af0 !important;
+  --cpd-color-bg-accent-pressed: #2f49e0 !important;
+  --cpd-color-bg-accent-subtle: #eef1ff !important;
+  --cpd-color-bg-accent-selected: #e4e9ff !important;
+
+  --cpd-color-text-action-accent: #3348d6 !important;
+  --cpd-color-icon-accent-primary: #4d6bfe !important;
+  --cpd-color-icon-accent-tertiary: #4d6bfe !important;
+
+  --cpd-color-bg-badge-accent: #eef1ff !important;
+  --cpd-color-text-badge-accent: #2f49e0 !important;
+
+  --cpd-color-gradient-action-stop1: #9fb0ff !important;
+  --cpd-color-gradient-action-stop2: #7d93ff !important;
+  --cpd-color-gradient-action-stop3: #4d6bfe !important;
+  --cpd-color-gradient-action-stop4: #2f49e0 !important;
+  --cpd-color-gradient-action-linear: linear-gradient(
+    180deg,
+    #9fb0ff 0%,
+    #7d93ff 33%,
+    #4d6bfe 66%,
+    #2f49e0 100%
+  ) !important;
+}
+
+body.cpd-theme-dark {
+  --cpd-color-bg-action-primary-rest: #4d6bfe !important;
+  --cpd-color-bg-action-primary-hovered: #5b78ff !important;
+  --cpd-color-bg-action-primary-pressed: #3d5af0 !important;
+  --cpd-color-bg-action-primary-disabled: #2a3570 !important;
+
+  --cpd-color-bg-accent-rest: #4d6bfe !important;
+  --cpd-color-bg-accent-hovered: #5b78ff !important;
+  --cpd-color-bg-accent-pressed: #3d5af0 !important;
+  --cpd-color-bg-accent-subtle: #1f2749 !important;
+  --cpd-color-bg-accent-selected: #242f5c !important;
+
+  --cpd-color-text-action-accent: #9fb0ff !important;
+  --cpd-color-icon-accent-primary: #7d93ff !important;
+  --cpd-color-icon-accent-tertiary: #7d93ff !important;
+
+  --cpd-color-bg-badge-accent: #242f5c !important;
+  --cpd-color-text-badge-accent: #b9c6ff !important;
+}
+
+/* 提及药丸 / 房间链接药丸：Element 1.12 里 pill 直接吃 accent 令牌，
+   个别构建还会带自己的实底，这里两种都给到，保证是蓝底白字 */
+.mx_Pill,
+.mx_Pill_link,
+.mx_EventTile_body .mx_Pill,
+.mx_EventTile_body a.mx_Pill {
+  background-color: #4d6bfe !important;
+  color: #ffffff !important;
+}
+
+body.cpd-theme-dark .mx_Pill,
+body.cpd-theme-dark .mx_Pill_link {
+  background-color: #3d5af0 !important;
+  color: #ffffff !important;
+}
+
+
+/* ===== 25. 原生应用观感：禁止网页式的自由选中 =====
+   除了输入框、可编辑区、消息正文和代码块，其余 UI 文本一律不可选中，
+   拖动界面时不会再出现整片蓝色选区。 */
+html,
+body {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"],
+[contenteditable=""] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+[data-event-id],
+.mx_EventTile_body,
+.mx_MessageBody,
+.mx_EventTile_content,
+pre,
+code {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+/* ==========================================================================
+   26. 交互态统一淡蓝 + 提示气泡/提及/高亮配色（2026-12-06）
+   注意：branding.css 先于 Element 主题样式加载，同等优先级会被主题盖掉，
+   所以本节选择器统一加 body 前缀抬一级。
+   ========================================================================== */
+
+:root {
+  --lt-hover: rgba(77, 107, 254, 0.10);
+  --lt-hover-strong: rgba(77, 107, 254, 0.18);
+  --lt-hover-border: rgba(77, 107, 254, 0.38);
+}
+
+body.cpd-theme-dark {
+  --lt-hover: rgba(125, 147, 255, 0.16);
+  --lt-hover-strong: rgba(125, 147, 255, 0.26);
+  --lt-hover-border: rgba(125, 147, 255, 0.45);
+}
+
+/* 26.1 左栏过滤胶囊（未读 / 人员 / 房间 / 提及）：hover 淡蓝，不再用灰底 */
+body [class*="_chat-filter_"]:hover {
+  background: var(--lt-hover) !important;
+  border-color: var(--lt-hover-border) !important;
+}
+
+/* 26.2 房间条目：hover 淡蓝，选中给稍深一档 */
+body [class*="_roomListItem_"]:hover [class*="_container_vaz9j_"],
+body [class*="_roomListItem_"][data-state="open"] [class*="_container_vaz9j_"] {
+  background: var(--lt-hover) !important;
+}
+
+body [class*="_roomListItem_"][class*="_selected_"] [class*="_container_vaz9j_"],
+body [class*="_roomListItem_"][class*="_selected_"]:hover [class*="_container_vaz9j_"] {
+  background: var(--lt-hover-strong) !important;
+}
+
+/* 26.3 菜单行：原来 hover 直接铺主色实心蓝，改成淡蓝并保持文字色 */
+body [class*="_clickable_1jkz7_"]:hover {
+  background-color: var(--lt-hover) !important;
+  color: var(--cpd-color-text-primary) !important;
+}
+
+body [role="menu"] [role^="menuitem"]:hover,
+body [role="menu"] [role^="menuitem"]:focus-visible,
+body [role="menu"] [role^="menuitem"][data-state],
+body [role="menu"] [role^="menuitem"][aria-expanded="true"] {
+  background: var(--lt-hover) !important;
+  color: var(--cpd-color-text-primary) !important;
+}
+
+body .mx_IconizedContextMenu .mx_IconizedContextMenu_optionList .mx_IconizedContextMenu_item:hover,
+body .mx_ContextualMenu .mx_IconizedContextMenu_item:hover {
+  background: var(--lt-hover) !important;
+  color: var(--cpd-color-text-primary) !important;
+}
+
+/* 26.4 图标按钮兜底：消息操作条、房间头、左栏图标（发送键保留实色） */
+body button[class*="_icon-button_"]:hover:not([aria-disabled="true"]):not(.mx_SendMessageButton):not([aria-label="发送消息"]):not([aria-label="Send message"]) {
+  background: var(--lt-hover) !important;
+}
+
+/* 26.5 提示气泡：浅色主题深底浅字；深色主题原本浅底浅字看不清，改浅底深字 */
+body [class*="_tooltip_1a21r_"] {
+  background: rgba(28, 32, 40, 0.96) !important;
+  color: #f3f5f9 !important;
+}
+
+body.cpd-theme-dark [class*="_tooltip_1a21r_"] {
+  background: rgba(246, 249, 254, 0.98) !important;
+  color: #171a20 !important;
+}
+
+/* 26.6 被提及的消息：黄底改淡绿；@我 的胶囊由红改绿 */
+body .mx_EventTile {
+  --event-tile-state-highlight-background: #e6f6ec;
+}
+
+body.cpd-theme-dark .mx_EventTile {
+  --event-tile-state-highlight-background: #1c2b23;
+}
+
+body .mx_Pill.mx_UserPill_me,
+body .mx_Pill.mx_AtRoomPill,
+body .mx_Pill.mx_KeywordPill {
+  background-color: #1f9d57 !important;
+  color: #ffffff !important;
+}
+
+/* 26.7 房间信息 / 消息操作的新菜单行：压平底色，hover 与展开态才给淡蓝 */
+body [class*="_item_bym9p_"] {
+  background: transparent !important;
+}
+
+body [class*="_item_bym9p_"]:hover,
+body [class*="_item_bym9p_"][data-state],
+body [class*="_item_bym9p_"][aria-expanded="true"] {
+  background: var(--lt-hover) !important;
+}
+
+/* 26.8 行式按钮（房间信息里的「人员 / 消息列 / 文件 / 设置」这一列）别吃主按钮的实底。
+   这些行带 data-kind="primary"，本意只是"文字用主色"，但第 23 节给
+   button[data-kind="primary"] 铺了 #4d6bfe 实底，hover 时整行被灌成品牌蓝。 */
+body button[class*="_item_bym9p_"][data-kind="primary"] {
+  background-color: transparent !important;
+}
+
+body button[class*="_item_bym9p_"][data-kind="primary"]:hover {
+  background-color: var(--lt-hover) !important;
+}
+
+body button[class*="_item_bym9p_"][data-kind="primary"] svg {
+  color: var(--cpd-color-icon-primary) !important;
+}
+
+body button[class*="_item_bym9p_"][data-kind="primary"] [class*="_nav-hint_"] svg {
+  color: var(--cpd-color-icon-tertiary) !important;
+}

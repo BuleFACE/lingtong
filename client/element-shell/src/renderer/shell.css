@@ -1,0 +1,35 @@
+/*
+ * Element Shell —— 壳体样式参考表（shell-core 所有权）
+ *
+ * 说明：本文件是给人读的样式约定，不是被页面直接加载的样式表。
+ * 实际注入远端 Element 页面的 CSS 由主进程 src/main/chrome-css.js 依据当前
+ * 调色板 / 最大化状态生成，经 webContents.insertCSS() 注入（注入通道见
+ * docs/SHELL-CORE.md「CSS 注入通道」）。preload 只负责写 CSS 变量，不改壳体布局。
+ *
+ * 暴露给 preload / 主题桥的 CSS 变量（:root）：
+ *   --shell-window-bg      窗口底色（页面未覆盖处兜底）
+ *   --shell-topbar-bg      顶部拖拽 / caption 区底色
+ *   --shell-frame-border   自绘边框色（rgba）
+ *   --shell-fg             壳体前景文字色
+ *   --shell-overlay-color  原生 caption 按钮区背景色
+ *   --shell-symbol-color   原生 caption 按钮符号色
+ *
+ * 几何常量来自 src/main/config.js：
+ *   RADIUS=12 圆角；TOPBAR_H=40 拖拽/按钮区高度；SHADOW_MARGIN=10 阴影边距。
+ *
+ * 规则要点：
+ *   1. html/body 背景透明，四角透出桌面；圆角以 OS 层 roundedCorners 为主
+ *      （Win11 DWM 裁窗口表面），body 的 border-radius/overflow 仅作旧系统兜底。
+ *   2. 非最大化 body 四周留透明边距，box-shadow 补偿透明窗口丢失的 DWM 阴影；
+ *      最大化时边距、阴影、圆角全部归零，避免屏幕边缘露缝 / 圆角溢出。
+ *   3. 顶部 TOPBAR_H 区域 -webkit-app-region: drag；按钮/链接/输入等控件 no-drag。
+ */
+
+:root {
+  --shell-window-bg: #ffffff;
+  --shell-topbar-bg: #ffffff;
+  --shell-frame-border: rgba(27, 29, 34, 0.12);
+  --shell-fg: #1b1d22;
+  --shell-overlay-color: #ffffff;
+  --shell-symbol-color: #1b1d22;
+}

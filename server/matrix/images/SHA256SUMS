@@ -1,0 +1,6 @@
+1bfba66182e9dda04241e6c89ceedcbdd9b65f2fcf9a752ec7459be34d0ecf59  dsh-matrix-coturn-latest-arm64.tar.gz
+5457602ac0f4a0e0e892263b39298adc1584e649d002fe4976e4ecdaf82ea226  dsh-matrix-element-web-lingtong-1.12.36-arm64.tar.gz
+c5a73936ee0946a117879d671ba6a09b74ccaa03805452f7bbc2f29dc800469e  dsh-matrix-postgres-16-alpine-arm64.tar.gz
+143f26e61e6bf1a18876a66d3e1c08acea93f736479f455f0c2e8e639a66c14b  dsh-matrix-redis-7-alpine-arm64.tar.gz
+db4063f6d66e2f863d543db26c741f32a679142286dbd74ff3bbb12edef6935e  dsh-matrix-synapse-1.166.0-arm64.tar.gz
+d79ebcbd7230397b6bff678f7a3c01a7e80bdc933c64018eaada415f75c5dd35  dsh-matrix-synapse-admin-latest-arm64.tar.gz

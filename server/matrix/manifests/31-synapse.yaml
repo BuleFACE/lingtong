@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: matrix-synapse
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: synapse
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  serviceName: matrix-synapse
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-synapse
+  template:
+    metadata:
+      labels:
+        app: matrix-synapse
+    spec:
+      securityContext:
+        fsGroup: 991
+      containers:
+        - name: synapse
+          image: ${IMAGE_PREFIX}/synapse:${IMAGE_TAG_SYNAPSE}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8008
+              name: client
+            - containerPort: 8448
+              name: federation
+            - containerPort: 19090
+              name: metrics
+          env:
+            - name: SYNAPSE_CONFIG_PATH
+              value: /data/homeserver.yaml
+            - name: POSTGRES_HOST
+              value: matrix-postgres
+          volumeMounts:
+            - name: synapse-data
+              mountPath: /data
+            - name: config
+              mountPath: /data/homeserver.yaml
+              subPath: homeserver.yaml
+              readOnly: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          readinessProbe:
+            httpGet:
+              path: /_matrix/client/versions
+              port: 8008
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /_matrix/client/versions
+              port: 8008
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: config
+          configMap:
+            name: synapse-config
+  volumeClaimTemplates:
+    - metadata:
+        name: synapse-data
+      spec:
+        storageClassName: ${STORAGE_CLASS}
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: ${MEDIA_VOLUME_SIZE}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-synapse
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-synapse
+  ports:
+    - port: 8008
+      targetPort: 8008
+      name: client
+    - port: 8448
+      targetPort: 8448
+      name: federation
+    - port: 19090
+      targetPort: 19090
+      name: metrics

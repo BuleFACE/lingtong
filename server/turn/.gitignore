@@ -1,0 +1,6 @@
+# 真实密钥与证书不入库；示例占位文件除外
+secrets/turn-secret
+secrets/*.key
+secrets/*.pem
+secrets/*.p12
+secrets/*.crt

@@ -1,0 +1,20 @@
+﻿{
+  "name": "lingtong",
+  "productName": "令通",
+  "version": "0.1.0",
+  "private": true,
+  "description": "令通 · 智能协同平台 桌面客户端（Element Web 圆角壳）",
+  "main": "src/main/index.js",
+  "author": "DSH",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --dev",
+    "spike": "electron tools/overlay-spike/main.js",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-portable.ps1"
+  },
+  "devDependencies": {
+    "electron": "45.6.1"
+  }
+}
+

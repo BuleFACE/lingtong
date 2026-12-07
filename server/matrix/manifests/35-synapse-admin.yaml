@@ -1,0 +1,80 @@
+# 管理站 Synapse Admin。默认 ADMIN_ENABLED=true；建议 Ingress 层限制仅内网访问。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: admin-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+data:
+  config.json: |-
+    {
+      "default_server_config": {
+        "m.homeserver": {
+          "base_url": "${HOMESERVER_URL}"
+        }
+      },
+      "brand": "令通管理站"
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-synapse-admin
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: synapse-admin
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-synapse-admin
+  template:
+    metadata:
+      labels:
+        app: matrix-synapse-admin
+    spec:
+      containers:
+        - name: synapse-admin
+          image: ${IMAGE_PREFIX}/synapse-admin:${IMAGE_TAG_ADMIN}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: admin-config
+              mountPath: /app/config.json
+              subPath: config.json
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "200m"
+              memory: 384Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: admin-config
+          configMap:
+            name: admin-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-synapse-admin
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-synapse-admin
+  ports:
+    - port: 80
+      targetPort: 80

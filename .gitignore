@@ -1,0 +1,52 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Node / Electron
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Element shell runtime and build outputs
+client/element-shell/data/
+client/element-shell/debug.log
+client/element-shell/**/shell-events.log
+client/element-shell/ElementShell-portable/
+client/element-shell/令通-便携版/
+client/element-shell/令通-便携版-*/
+client/element-shell/tools/theme-probe/userData/
+client/element-shell/tools/theme-probe/facts-*.json
+client/element-shell/tools/theme-probe/theme-probe.jsonl
+client/element-shell/tools/theme-probe/latency.json
+client/element-shell/tools/theme-probe/sample-*.json
+client/element-shell/tools/overlay-spike/*.pid
+
+# Server runtime / secrets / generated files
+server/matrix/config/.env
+server/matrix/render/
+server/matrix/backups/
+server/matrix/certs/
+server/matrix/images/*.tar.gz
+server/matrix/images/*.tar
+server/turn/secrets/*.env
+
+# Installer build inputs/outputs
+installer/formal-installer/app-build/stage/
+installer/formal-installer/installer/
+installer/formal-installer/tools/inno-setup/
+installer/formal-installer/redist/vc_redist.x64.exe
+
+# Release artifacts
+release/*
+!release/README.md
+*.7z
+*.7z.sha256
+*.zip
+*.exe
+*.tar.gz
+*.tar.zst

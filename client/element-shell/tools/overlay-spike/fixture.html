@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>shell spike</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #f2f3f5;
+    color: #1b1d22;
+    overflow: hidden;
+  }
+  #root { height:100%; display:flex; flex-direction:column; }
+  .topbar {
+    height: 40px;
+    background: #2a2b2f;
+    color: #fff;
+    display:flex; align-items:center;
+    padding: 0 16px;
+    -webkit-app-region: drag;
+    flex: none;
+  }
+  .topbar .tag { opacity:.85; font-size:13px; }
+  .content { flex:1; display:flex; min-height:0; }
+  .side { width:220px; background:#e6e8ec; padding:14px; }
+  .main { flex:1; padding:18px; }
+  .main h1 { font-size:18px; margin-bottom:10px; }
+  .fixed-drawer {
+    position:fixed; top:0; right:0; width:240px; height:100%;
+    background:#ffffff; border-left:1px solid #d9dce1; padding:14px;
+    box-shadow:-8px 0 24px rgba(0,0,0,.08);
+  }
+  .fixed-toast {
+    position:fixed; top:52px; right:260px;
+    background:#1b1d22; color:#fff; padding:10px 14px; border-radius:8px;
+    font-size:13px;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="topbar"><span class="tag">SPIKE — topbar drag region</span></div>
+  <div class="content">
+    <div class="side">side nav (fixed-ish column)</div>
+    <div class="main">
+      <h1>Element shell spike fixture</h1>
+      <p>Check: four corners round, fixed drawer/toast do not leak square corners, caption buttons native on top-right.</p>
+    </div>
+  </div>
+  <div class="fixed-drawer">position:fixed drawer</div>
+  <div class="fixed-toast">position:fixed toast</div>
+</div>
+</body>
+</html>

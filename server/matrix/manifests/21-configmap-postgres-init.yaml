@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+data:
+  init.sh: |-
+    #!/bin/sh
+    set -e
+    # 仅在空数据目录首次初始化时执行。库与用户已由 POSTGRES_USER / POSTGRES_DB 创建。
+    # locale 必须为 C（Synapse 启动硬校验 datctype='C'），由容器环境变量
+    # POSTGRES_INITDB_ARGS=--locale=C 在 initdb 阶段保证。
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+    -- 预留：Synapse 当前未要求额外 PostgreSQL 扩展
+    SQL
