@@ -360,7 +360,7 @@ cd lingtong
 
 **已有本地仓库**
 
-本地作者副本保留了从 `a636888` 到 `e5e33e2` 的六次提交；GitHub 首次导入是通过 API 完成的，远程提交历史与本地提交不共享祖先，但两边文件树一致（184 个文件，逐文件 blob SHA 相同）。不要把本地 `main` 直接强推到远程覆盖；继续开发建议从 GitHub 重新 clone，未提交改动用 `git diff > my.patch` 带入。
+本地作者副本保留了从 `a636888` 起的本地提交历史；GitHub 首次导入是通过 API 完成的，远程历史与本地提交 SHA 不同，但两边文件树一致（184 个文件，逐文件 blob SHA 相同）。不要把本地 `main` 直接强推到远程覆盖；继续开发建议从 GitHub 重新 clone，未提交改动用 `git diff > my.patch` 带入。
 
 ```bash
 git remote add origin https://github.com/BuleFACE/lingtong.git
