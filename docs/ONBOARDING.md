@@ -11,17 +11,19 @@
 
 ## 1. 先拉仓库
 
-有远程仓库时：
+GitHub 私有仓库：
 
 ```bash
-git clone <内网 GitLab 或 GitHub 私有仓库地址> lingtong
+git clone https://github.com/BuleFACE/lingtong.git
 cd lingtong
 ```
 
-没有远程、只有离线包时，用 Git bundle：
+仓库是私有的，先让仓库管理员把你的 GitHub 账号加为 collaborator。
+
+没有远程、只有离线包时，用交付的 Git bundle：
 
 ```bash
-git clone lingtong-20261207.bundle lingtong
+git clone lingtong-<日期>.bundle lingtong
 cd lingtong
 ```
 
