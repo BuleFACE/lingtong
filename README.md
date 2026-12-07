@@ -347,27 +347,35 @@ sudo ./scripts/02-deploy.sh
 
 ## 9. Git 与远程
 
-本仓库已经在本地初始化 Git，默认分支 `main`，当前有两个基线提交：
+GitHub 私有仓库：<https://github.com/BuleFACE/lingtong>，默认分支 `main`。仓库已包含完整源码，克隆后按 [docs/ONBOARDING.md](docs/ONBOARDING.md) 自检即可开工。
 
-- `a636888`：首次整体入库；
-- `bb4c5b8`：自签证书 SAN 修复。
-
-当前**没有配置 GitHub remote**，也没有推送到任何远程。要推到内网 GitLab 或 GitHub 私有仓库：
+**新机器拉取**
 
 ```bash
-git remote add origin <你的仓库地址>
-git push -u origin main
+git clone https://github.com/BuleFACE/lingtong.git
+cd lingtong
+```
+
+仓库是私有的，需要仓库管理员先把你的 GitHub 账号加为 collaborator。
+
+**已有本地仓库**
+
+本地作者副本保留了从 `a636888` 到 `e5e33e2` 的六次提交；GitHub 首次导入是通过 API 完成的，远程提交历史与本地提交不共享祖先，但两边文件树一致（184 个文件，逐文件 blob SHA 相同）。不要把本地 `main` 直接强推到远程覆盖；继续开发建议从 GitHub 重新 clone，未提交改动用 `git diff > my.patch` 带入。
+
+```bash
+git remote add origin https://github.com/BuleFACE/lingtong.git
+git remote -v
 ```
 
 内网离线搬运可以打 bundle：
 
 ```bash
-git bundle create lingtong-20261207.bundle --all
+git bundle create lingtong-20261208.bundle --all
 # 目标机
-git clone lingtong-20261207.bundle lingtong
+git clone lingtong-20261208.bundle lingtong
 ```
 
-`release/lingtong-source-20261207.zip` 是 `git archive` 出的源码快照，不含 `.git` 历史；要保留提交历史用 bundle，不要用 zip。
+`release/lingtong-source-20261207.zip` 是 `git archive` 出的源码快照，不含 `.git` 历史；要保留提交历史用 bundle，不要用 zip。该快照生成于 onboarding 文档之前，最新源码以 GitHub `main` 为准。
 
 ## 10. 文档索引
 
