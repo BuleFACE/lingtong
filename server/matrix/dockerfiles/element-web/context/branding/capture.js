@@ -1,5 +1,5 @@
-/* 令通截图发送：在消息输入框工具栏加「截图」按钮，抓屏后框选区域，
-   裁剪为 PNG 上传并作为图片消息发送到当前房间。
+/* 令通截图发送：在消息输入框右侧「更多选项」菜单中加入「截图发送」项，
+   抓屏后框选区域，裁剪为 PNG 上传并作为图片消息发送到当前房间。
 
    截图来源优先级：
      1) Electron 主进程 desktopCapturer（window.elementShell.captureScreen）——无弹窗、抓主屏；
@@ -11,19 +11,13 @@
   if (window.__ltCaptureLoaded) return;
   window.__ltCaptureLoaded = true;
 
-  var BTN_CLASS = "lt-shot-btn";
-  // 简洁相机：机身 + 圆镜头 + 闪光灯点
+  // 简洁相机：机身 + 圆镜头
   var ICON =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<rect x="3.2" y="6.8" width="17.6" height="12.2" rx="2.6"/>' +
-    '<circle cx="12" cy="12.9" r="3.5"/>' +
-    '<circle cx="17.4" cy="9.9" r="0.95" fill="currentColor" stroke="none"/>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="M9.4 4l-1.7 2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.7L14.6 4H9.4zM12 8.5a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5zm0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5z"/>' +
     "</svg>";
 
   var CSS = [
-    ".lt-shot-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:none;border-radius:8px;background:transparent;color:var(--cpd-color-icon-secondary,#5b6472);cursor:pointer}",
-    ".lt-shot-btn:hover{background:rgba(127,127,127,.12);color:var(--cpd-color-icon-primary,#1b1d22)}",
     ".lt-shot-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(8,10,14,.72);display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}",
     ".lt-shot-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:crosshair}",
     ".lt-shot-img{max-width:94vw;max-height:90vh;box-shadow:0 18px 60px rgba(0,0,0,.5);pointer-events:none;-webkit-user-drag:none;user-drag:none}",
@@ -64,29 +58,68 @@
     }
   }
 
-  // ---------------- 工具栏按钮 ----------------
+  // ---------------- 更多选项菜单项 ----------------
 
-  function injectButton() {
-    var row = document.querySelector(".mx_MessageComposer_row");
-    if (!row || row.querySelector("." + BTN_CLASS)) return;
-    if (!document.querySelector('.mx_MessageComposer [contenteditable="true"]')) return;
+  // 派发 Escape 关闭已打开的上下文菜单。实测该菜单不接管焦点（activeElement 为 body），
+  // 事件必须派发到菜单根节点 [role="menu"] 才能关闭；本文件内自持，不跨文件依赖。
+  function closeMenus(source) {
+    try {
+      var menu = source && source.closest ? source.closest('[role="menu"]') : null;
+      if (!menu) menu = document.querySelector('[role="menu"]');
+      if (menu) {
+        menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }
 
-    injectStyle();
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "mx_AccessibleButton mx_MessageComposer_button " + BTN_CLASS;
-    btn.setAttribute("aria-label", "截图发送");
-    btn.title = "截图发送";
-    btn.innerHTML = ICON;
-    btn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
+  // 只匹配输入框右侧「更多选项」菜单：role=menu、非消息操作菜单（无 .mx_MessageContextMenu）、
+  // 存在原生 optionList，且能看到「投票」锚点。消息操作右键/…菜单（含 .mx_MessageContextMenu）一律不碰。
+  function isComposerMenu(menu) {
+    if (!menu || menu.getAttribute("role") !== "menu") return false;
+    if (menu.querySelector(".mx_MessageContextMenu")) return false;
+    var list = menu.querySelector(".mx_IconizedContextMenu_optionList");
+    if (!list) return false;
+    return !!menu.querySelector('[aria-label="投票"]') || (menu.textContent || "").indexOf("投票") !== -1;
+  }
+
+  function buildMenuItem() {
+    var li = document.createElement("li");
+    li.setAttribute("data-lt-shot-item", "1");
+    li.className = "mx_AccessibleButton mx_IconizedContextMenu_item";
+    li.setAttribute("role", "menuitem");
+    li.setAttribute("tabindex", "-1");
+    li.setAttribute("aria-label", "截图发送");
+    li.innerHTML = ICON + '<span class="mx_IconizedContextMenu_label">截图发送</span>';
+
+    var activated = false;
+    function activate(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (activated) return;
+      activated = true;
+      closeMenus(li);
       startCapture();
+    }
+    li.addEventListener("click", activate);
+    li.addEventListener("mousedown", activate);
+    li.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") activate(ev);
     });
+    return li;
+  }
 
-    var send = row.querySelector(".mx_SendMessageComposer");
-    if (send && send.parentNode === row) row.insertBefore(btn, send);
-    else row.appendChild(btn);
+  function injectMenuItems() {
+    var menus = document.querySelectorAll('[role="menu"]');
+    for (var i = 0; i < menus.length; i++) {
+      var menu = menus[i];
+      if (!isComposerMenu(menu)) continue;
+      var list = menu.querySelector(".mx_IconizedContextMenu_optionList");
+      if (!list || list.querySelector("[data-lt-shot-item]")) continue;
+      // 插到列表最前：新项作为 first-of-type 拿原生首项圆角，「投票」保持 last-of-type，
+      // 既有项外观零变化（追加到末尾会把「投票」的下圆角挤成中间项直角）。
+      list.insertBefore(buildMenuItem(), list.firstElementChild);
+    }
   }
 
   // ---------------- 抓屏 ----------------
@@ -390,18 +423,14 @@
   // ---------------- 启动 ----------------
 
   function start() {
-    injectButton();
-    setInterval(injectButton, 1000);
+    injectMenuItems();
     try {
       new MutationObserver(function () {
-        injectButton();
+        injectMenuItems();
       }).observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) {
       /* ignore */
     }
-    window.addEventListener("hashchange", function () {
-      setTimeout(injectButton, 300);
-    });
   }
 
   if (document.readyState === "loading") {
