@@ -347,7 +347,7 @@ sudo ./scripts/02-deploy.sh
 
 ## 9. Git 与远程
 
-GitHub 私有仓库：<https://github.com/BuleFACE/lingtong>，默认分支 `main`。仓库已包含完整源码，克隆后按 [docs/ONBOARDING.md](docs/ONBOARDING.md) 自检即可开工。
+GitHub 公开仓库：<https://github.com/BuleFACE/lingtong>，默认分支 `main`。仓库已包含完整源码，克隆后按 [docs/ONBOARDING.md](docs/ONBOARDING.md) 自检即可开工。
 
 **新机器拉取**
 
@@ -356,7 +356,7 @@ git clone https://github.com/BuleFACE/lingtong.git
 cd lingtong
 ```
 
-仓库是私有的，需要仓库管理员先把你的 GitHub 账号加为 collaborator。
+仓库公开可读，可直接 clone；如果要直接推送代码，需要仓库管理员把你的 GitHub 账号加为 collaborator。
 
 **已有本地仓库**
 
