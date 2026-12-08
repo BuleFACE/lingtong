@@ -11,14 +11,14 @@
 
 ## 1. 先拉仓库
 
-GitHub 私有仓库：
+GitHub 公开仓库：
 
 ```bash
 git clone https://github.com/BuleFACE/lingtong.git
 cd lingtong
 ```
 
-仓库是私有的，先让仓库管理员把你的 GitHub 账号加为 collaborator。
+仓库公开可读，可直接 clone；要直接推送代码，先让仓库管理员把你的 GitHub 账号加为 collaborator。
 
 没有远程、只有离线包时，用交付的 Git bundle：
 
