@@ -77,7 +77,7 @@
     <div id="mx_Dialog_StaticContainer"></div>
     <div id="mx_Dialog_Container"></div>
     <div id="mx_ContextualMenu_Container"></div>
-    <script defer src="branding/patch.js?v=21"></script>
+    <script defer src="branding/patch.js?v=22"></script>
   </body>
 </html>
 
