@@ -35,6 +35,9 @@ server/matrix/certs/
 server/matrix/images/*.tar.gz
 server/matrix/images/*.tar
 server/turn/secrets/*.env
+server/llm-bot/data/
+server/llm-bot/__pycache__/
+server/llm-bot/*.pyc
 
 # Installer build inputs/outputs
 installer/formal-installer/app-build/stage/

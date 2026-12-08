@@ -368,11 +368,11 @@
     var css = document.createElement("link");
     css.id = "lt-rich-css";
     css.rel = "stylesheet";
-    css.href = "branding/rich-message.css?v=1";
+    css.href = "branding/rich-message.css?v=3";
     document.head.appendChild(css);
     var js = document.createElement("script");
     js.id = "lt-rich-js";
-    js.src = "branding/rich-message.js?v=1";
+    js.src = "branding/rich-message.js?v=4";
     js.defer = true;
     document.head.appendChild(js);
 
@@ -384,9 +384,25 @@
     document.head.appendChild(cap);
   }
 
+  // ---- 内置 AI 助手：通讯录入口 + 大模型设置面板 ----
+  function loadAiAssistant() {
+    if (document.getElementById("lt-ai-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-ai-css";
+    css.rel = "stylesheet";
+    css.href = "branding/ai-assistant.css?v=2";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-ai-js";
+    js.src = "branding/ai-assistant.js?v=3";
+    js.defer = true;
+    document.head.appendChild(js);
+  }
+
   function start() {
     sweep();
     loadRichMessage();
+    loadAiAssistant();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
         childList: true,

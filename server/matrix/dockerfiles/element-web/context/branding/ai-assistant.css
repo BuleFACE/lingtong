@@ -1,0 +1,267 @@
+/* 令通 AI 助手：设置面板样式。由 patch.js 动态加载。 */
+
+.lt-ai-settings {
+  --lt-ai-border: #e1e6ef;
+  --lt-ai-text: #1b1d22;
+  --lt-ai-muted: #667085;
+  --lt-ai-input-bg: #fff;
+  --lt-ai-input-border: #d6dce8;
+  --lt-ai-hover: #f7f9fd;
+}
+
+.lt-ai-intro {
+  margin: 4px 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--lt-ai-muted);
+}
+
+.lt-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.lt-ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lt-ai-field-wide {
+  grid-column: 1 / -1;
+}
+
+.lt-ai-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lt-ai-text);
+}
+
+.lt-ai-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--lt-ai-input-border);
+  border-radius: 8px;
+  background: var(--lt-ai-input-bg);
+  color: var(--lt-ai-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lt-ai-input:focus {
+  border-color: #2f6bff;
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.14);
+}
+
+textarea.lt-ai-input {
+  resize: vertical;
+  min-height: 96px;
+  font-family: inherit;
+}
+
+.lt-ai-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--lt-ai-muted);
+}
+
+.lt-ai-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--lt-ai-border);
+  font-size: 12px;
+  color: var(--lt-ai-muted);
+  flex-wrap: wrap;
+}
+
+.lt-ai-bot-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--lt-ai-text);
+}
+
+.lt-ai-usage {
+  font-size: 12px;
+  color: var(--lt-ai-muted);
+}
+
+.lt-ai-admin-hint {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lt-ai-muted);
+}
+
+.lt-ai-admin-hint.lt-ai-error {
+  color: #c4314b;
+}
+
+.lt-ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.lt-ai-btn {
+  padding: 7px 16px;
+  border: 1px solid var(--lt-ai-input-border);
+  border-radius: 8px;
+  background: var(--lt-ai-input-bg);
+  color: var(--lt-ai-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.lt-ai-btn:hover {
+  background: var(--lt-ai-hover);
+  border-color: #c3cbd9;
+}
+
+.lt-ai-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lt-ai-btn-primary {
+  background: #2f6bff;
+  border-color: #2f6bff;
+  color: #fff;
+}
+
+.lt-ai-btn-primary:hover {
+  background: #255be0;
+  border-color: #255be0;
+}
+
+.lt-ai-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--lt-ai-muted);
+}
+
+.lt-ai-status {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lt-ai-muted);
+  word-break: break-word;
+}
+
+.lt-ai-status-ok {
+  color: #1a7f4b;
+}
+
+.lt-ai-status-error {
+  color: #c4314b;
+}
+
+.lt-ai-status-muted {
+  color: var(--lt-ai-muted);
+}
+
+/* ---------- 聊天输入框：清空上下文按钮 ---------- */
+
+.lt-ai-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: 32px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cpd-color-icon-secondary, #5b6472);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lt-ai-clear-btn:hover {
+  background: rgba(127, 127, 127, 0.12);
+  color: var(--cpd-color-icon-primary, #1b1d22);
+}
+
+.lt-ai-clear-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.lt-ai-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483001;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(20, 24, 32, 0.94);
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(6, 12, 22, 0.35);
+}
+
+.lt-ai-toast-error {
+  background: rgba(150, 30, 45, 0.96);
+}
+
+@media (max-width: 600px) {
+  .lt-ai-clear-btn .lt-ai-clear-text {
+    display: none;
+  }
+  .lt-ai-clear-btn {
+    padding: 0 6px;
+  }
+}
+
+/* ---------- 深色主题 ---------- */
+
+body.cpd-theme-dark .lt-ai-settings,
+body[data-theme="dark"] .lt-ai-settings {
+  --lt-ai-border: #2c3648;
+  --lt-ai-text: #e8edf7;
+  --lt-ai-muted: #9aa6bd;
+  --lt-ai-input-bg: #151b26;
+  --lt-ai-input-border: #33405a;
+  --lt-ai-hover: #1c2432;
+}
+
+body.cpd-theme-dark .lt-ai-status-ok,
+body[data-theme="dark"] .lt-ai-status-ok {
+  color: #4ade80;
+}
+
+body.cpd-theme-dark .lt-ai-status-error,
+body[data-theme="dark"] .lt-ai-status-error {
+  color: #f87171;
+}
+
+body.cpd-theme-dark .lt-ai-admin-hint.lt-ai-error,
+body[data-theme="dark"] .lt-ai-admin-hint.lt-ai-error {
+  color: #f87171;
+}
+
+@media (max-width: 720px) {
+  .lt-ai-grid {
+    grid-template-columns: 1fr;
+  }
+  .lt-ai-field-wide {
+    grid-column: auto;
+  }
+}

@@ -5,8 +5,12 @@
      ```lt-form    -> 交互表单，JSON: {id,title,description,fields[],submitText}
      ```lt-chart   -> 图表，JSON: {type:"bar|line|pie",labels[],series:[{name,data[]}],title,unit}
      ```lt-code    -> 代码卡片，JSON: {language,filename,code} 或直接放原始代码
+                     其中 language 为 html/htm 时改为渲染 HTML 预览
+     ```html/htm   -> HTML 页面，直接在消息里用沙箱 iframe 预览（可切回代码）
      ```<其他语言> -> 统一渲染为代码卡片（Element 对纯文本消息不会渲染代码块）
      普通 Markdown 表格 -> 渲染为真实表格
+     普通 Markdown 文本 -> 渲染加粗/斜体/删除线/行内代码/链接，
+                           以及标题、列表、引用、分隔线（Element 纯文本消息不渲染这些）
 
    由 patch.js 动态加载，不依赖修改 index.html；重复执行安全。 */
 (function () {
@@ -134,6 +138,230 @@
     return segs;
   }
 
+  // ---------------- Markdown 行内渲染 ----------------
+  // Element 对纯文本消息只做换行，**加粗** / - 列表这类标记会原样显示，
+  // 这里把它们还原成真实节点。只处理常见语法，未知标记按普通文本输出。
+
+  var RE_INLINE_LINK = /^\[([^\]\n]+)\]\(([^)\s]+)\)/;
+  var RE_INLINE_URL = /^https?:\/\/[^\s<>"'）)】]+/;
+
+  // 找斜体的收尾 *：不能是 ** 的一部分，且前面不能是空格
+  function findItalicEnd(text, from) {
+    for (var k = from; k < text.length; k++) {
+      var c = text.charAt(k);
+      if (c === "\n") return -1;
+      if (c === "*" && text.charAt(k - 1) !== " " && text.charAt(k - 1) !== "*" && text.charAt(k + 1) !== "*") {
+        return k;
+      }
+    }
+    return -1;
+  }
+
+  function renderInline(text, parent) {
+    var i = 0;
+    var buf = "";
+    function flush() {
+      if (buf) {
+        parent.appendChild(document.createTextNode(buf));
+        buf = "";
+      }
+    }
+    while (i < text.length) {
+      var ch = text.charAt(i);
+      var rest = text.slice(i);
+      if (ch === "`") {
+        var tickEnd = text.indexOf("`", i + 1);
+        if (tickEnd > i + 1) {
+          flush();
+          parent.appendChild(el("code", "lt-inline-code", text.slice(i + 1, tickEnd)));
+          i = tickEnd + 1;
+          continue;
+        }
+      } else if (ch === "*" && text.charAt(i + 1) === "*") {
+        var boldEnd = text.indexOf("**", i + 2);
+        if (boldEnd > i + 2) {
+          flush();
+          var strong = document.createElement("strong");
+          renderInline(text.slice(i + 2, boldEnd), strong);
+          parent.appendChild(strong);
+          i = boldEnd + 2;
+          continue;
+        }
+      } else if (ch === "*" && text.charAt(i + 1) && text.charAt(i + 1) !== " " && text.charAt(i + 1) !== "*") {
+        var emEnd = findItalicEnd(text, i + 1);
+        if (emEnd > i + 1) {
+          flush();
+          var em = document.createElement("em");
+          renderInline(text.slice(i + 1, emEnd), em);
+          parent.appendChild(em);
+          i = emEnd + 1;
+          continue;
+        }
+      } else if (ch === "~" && text.charAt(i + 1) === "~") {
+        var delEnd = text.indexOf("~~", i + 2);
+        if (delEnd > i + 2) {
+          flush();
+          var del = document.createElement("del");
+          renderInline(text.slice(i + 2, delEnd), del);
+          parent.appendChild(del);
+          i = delEnd + 2;
+          continue;
+        }
+      } else if (ch === "[") {
+        var lm = rest.match(RE_INLINE_LINK);
+        if (lm && /^(https?:|mailto:)/i.test(lm[2])) {
+          flush();
+          var a = document.createElement("a");
+          a.href = lm[2];
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          renderInline(lm[1], a);
+          parent.appendChild(a);
+          i += lm[0].length;
+          continue;
+        }
+      } else if (ch === "h") {
+        var um = rest.match(RE_INLINE_URL);
+        if (um) {
+          flush();
+          var ua = document.createElement("a");
+          ua.href = um[0];
+          ua.target = "_blank";
+          ua.rel = "noopener noreferrer";
+          ua.textContent = um[0];
+          parent.appendChild(ua);
+          i += um[0].length;
+          continue;
+        }
+      }
+      buf += ch;
+      i += 1;
+    }
+    flush();
+  }
+
+  // ---------------- Markdown 块级渲染 ----------------
+
+  var RE_HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
+  var RE_UL = /^\s*[-*+]\s+(.*)$/;
+  var RE_OL = /^\s*(\d+)[.)]\s+(.*)$/;
+  var RE_QUOTE = /^\s*>\s?(.*)$/;
+  var RE_HR = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
+  var MD_HINT_RE = /(^|\n)\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?)|\*\*[^*\n]+\*\*|~~[^~\n]+~~|`[^`\n]+`|\*[^*\n]+\*/;
+
+  function hasMarkdown(text) {
+    return MD_HINT_RE.test(text);
+  }
+
+  function isBlockStart(line) {
+    return (
+      !line.trim() ||
+      RE_HEADING.test(line) ||
+      RE_HR.test(line) ||
+      RE_QUOTE.test(line) ||
+      RE_UL.test(line) ||
+      RE_OL.test(line)
+    );
+  }
+
+  function renderBlocks(text) {
+    var lines = String(text).split(/\r?\n/);
+    var out = [];
+    var i = 0;
+
+    function pushParagraph(group) {
+      if (!group.length) return;
+      var p = el("p", "lt-md-p");
+      for (var k = 0; k < group.length; k++) {
+        if (k) p.appendChild(document.createElement("br"));
+        renderInline(group[k], p);
+      }
+      out.push(p);
+    }
+
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) {
+        i += 1;
+        continue;
+      }
+
+      var hm = line.match(RE_HEADING);
+      if (hm) {
+        var h = el("div", "lt-md-h lt-md-h" + hm[1].length);
+        renderInline(hm[2], h);
+        out.push(h);
+        i += 1;
+        continue;
+      }
+
+      if (RE_HR.test(line)) {
+        out.push(el("hr", "lt-md-hr"));
+        i += 1;
+        continue;
+      }
+
+      if (RE_QUOTE.test(line)) {
+        var quoteLines = [];
+        while (i < lines.length && RE_QUOTE.test(lines[i])) {
+          quoteLines.push(lines[i].replace(RE_QUOTE, "$1"));
+          i += 1;
+        }
+        var quote = el("blockquote", "lt-md-quote");
+        var quoteBlocks = renderBlocks(quoteLines.join("\n"));
+        for (var qi = 0; qi < quoteBlocks.length; qi++) quote.appendChild(quoteBlocks[qi]);
+        out.push(quote);
+        continue;
+      }
+
+      if (RE_UL.test(line)) {
+        var ul = el("ul", "lt-md-list");
+        while (i < lines.length && RE_UL.test(lines[i]) && !RE_HR.test(lines[i])) {
+          var uli = el("li");
+          renderInline(lines[i].replace(RE_UL, "$1"), uli);
+          ul.appendChild(uli);
+          i += 1;
+        }
+        out.push(ul);
+        continue;
+      }
+
+      if (RE_OL.test(line)) {
+        var ol = el("ol", "lt-md-list");
+        while (i < lines.length && RE_OL.test(lines[i])) {
+          var oli = el("li");
+          renderInline(lines[i].replace(RE_OL, "$2"), oli);
+          ol.appendChild(oli);
+          i += 1;
+        }
+        out.push(ol);
+        continue;
+      }
+
+      var group = [line];
+      i += 1;
+      while (i < lines.length && !isBlockStart(lines[i])) {
+        group.push(lines[i]);
+        i += 1;
+      }
+      pushParagraph(group);
+    }
+
+    return out;
+  }
+
+  function renderTextSegment(text) {
+    if (!hasMarkdown(text)) {
+      var plain = el("div", "lt-rich-text lt-rendered");
+      appendTextWithLinks(plain, text);
+      return plain;
+    }
+    var box = el("div", "lt-md lt-rendered");
+    var blocks = renderBlocks(text);
+    for (var i = 0; i < blocks.length; i++) box.appendChild(blocks[i]);
+    return box;
+  }
+
   // ---------------- 表格 ----------------
 
   function renderTable(rows) {
@@ -141,13 +369,21 @@
     var table = el("table", "lt-table");
     var thead = el("thead");
     var trh = el("tr");
-    for (var c = 0; c < rows[0].length; c++) trh.appendChild(el("th", null, rows[0][c]));
+    for (var c = 0; c < rows[0].length; c++) {
+      var th = el("th");
+      renderInline(rows[0][c], th);
+      trh.appendChild(th);
+    }
     thead.appendChild(trh);
     table.appendChild(thead);
     var tbody = el("tbody");
     for (var r = 1; r < rows.length; r++) {
       var tr = el("tr");
-      for (var j = 0; j < rows[0].length; j++) tr.appendChild(el("td", null, rows[r][j] != null ? rows[r][j] : ""));
+      for (var j = 0; j < rows[0].length; j++) {
+        var td = el("td");
+        renderInline(rows[r][j] != null ? rows[r][j] : "", td);
+        tr.appendChild(td);
+      }
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);
@@ -219,6 +455,105 @@
     pre.appendChild(codeEl);
     body.appendChild(pre);
     card.appendChild(body);
+    return card;
+  }
+
+  // ---------------- HTML 预览 ----------------
+  // 消息里的 HTML 不直接塞进主页面（会和 Element 样式/CSP 冲突，也有脚本越权风险），
+  // 而是通过 branding/html-preview.html 这个空白容器页 + 沙箱 iframe 渲染：
+  // 容器页是普通网络资源，不继承主页面 index.html 里 meta CSP，所以页面内的内联
+  // 样式和脚本能正常执行；沙箱（不加 allow-same-origin）保证页面脚本拿不到主应用数据。
+
+  var HTML_PREVIEW_SRC = "branding/html-preview.html?v=1";
+  var HTML_DEFAULT_HEIGHT = 380;
+  var HTML_MIN_HEIGHT = 180;
+  var HTML_MAX_HEIGHT = 600;
+
+  function isHtmlLang(lang) {
+    return lang === "html" || lang === "htm" || lang === "html5" || lang === "xhtml";
+  }
+
+  function htmlFrame(html) {
+    var frame = el("iframe", "lt-html-frame");
+    frame.setAttribute(
+      "sandbox",
+      "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
+    );
+    frame.setAttribute("title", "HTML 预览");
+    frame.style.height = HTML_DEFAULT_HEIGHT + "px";
+    frame.src = HTML_PREVIEW_SRC;
+
+    var lastHeight = 0;
+    function send() {
+      try {
+        if (frame.contentWindow) frame.contentWindow.postMessage({ type: "lt-html-preview", html: html }, "*");
+      } catch (e) {
+        /* ignore */
+      }
+    }
+
+    window.addEventListener("message", function (ev) {
+      if (ev.source !== frame.contentWindow) return;
+      var d = ev.data || {};
+      if (d.type === "lt-html-preview-ready") {
+        send();
+      } else if (d.type === "lt-html-preview-height") {
+        var h = Number(d.height) || 0;
+        if (h <= 0 || Math.abs(h - lastHeight) < 2) return;
+        lastHeight = h;
+        frame.style.height = Math.min(Math.max(h, HTML_MIN_HEIGHT), HTML_MAX_HEIGHT) + "px";
+      }
+    });
+    frame.addEventListener("load", send);
+    return frame;
+  }
+
+  function renderHtmlPreview(html, opts) {
+    opts = opts || {};
+    var code = String(html == null ? "" : html).replace(/^\s+|\s+$/g, "");
+    var card = el("div", "lt-card lt-html lt-rendered");
+
+    var head = el("div", "lt-card-head");
+    head.appendChild(el("span", null, opts.filename || "网页预览"));
+    head.appendChild(el("span", "lt-badge", "HTML"));
+    head.appendChild(el("span", "lt-spacer"));
+
+    var toggle = el("button", "lt-copy", "查看代码");
+    toggle.type = "button";
+    head.appendChild(toggle);
+    var copyBtn = el("button", "lt-copy", "复制");
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", function () {
+      copyText(code, copyBtn);
+    });
+    head.appendChild(copyBtn);
+    card.appendChild(head);
+
+    var body = el("div", "lt-card-body lt-html-body");
+    card.appendChild(body);
+
+    var previewWrap = el("div", "lt-html-preview");
+    previewWrap.appendChild(htmlFrame(code));
+    body.appendChild(previewWrap);
+
+    var codeWrap = el("div", "lt-html-code");
+    codeWrap.style.display = "none";
+    var pre = el("pre");
+    var codeEl = el("code");
+    if (opts.filename) codeEl.setAttribute("data-lang", "html");
+    codeEl.textContent = code;
+    pre.appendChild(codeEl);
+    codeWrap.appendChild(pre);
+    body.appendChild(codeWrap);
+
+    var showCode = false;
+    toggle.addEventListener("click", function () {
+      showCode = !showCode;
+      previewWrap.style.display = showCode ? "none" : "";
+      codeWrap.style.display = showCode ? "" : "none";
+      toggle.textContent = showCode ? "查看预览" : "查看代码";
+    });
+
     return card;
   }
 
@@ -704,15 +1039,53 @@
     return card;
   }
 
+  // 大模型输出的 JSON 偶尔会漏掉结尾的 } 或 ]（内容本身完整，只差闭合符号）。
+  // 这里只做"补闭合括号 + 去掉多余尾逗号"的最小修复；如果字符串本身没闭合（内容被截断），
+  // 仍然报错，避免把残缺数据渲染成看似完整的表单。
+  function closeUnbalancedJSON(s) {
+    var stack = [];
+    var inStr = false;
+    var esc = false;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (inStr) {
+        if (esc) esc = false;
+        else if (c === "\\") esc = true;
+        else if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') inStr = true;
+      else if (c === "{" || c === "[") stack.push(c);
+      else if (c === "}" || c === "]") stack.pop();
+    }
+    if (inStr || esc || !stack.length) return null;
+    var out = s.replace(/,\s*$/, "");
+    while (stack.length) out += stack.pop() === "{" ? "}" : "]";
+    return out;
+  }
+
   function parseJSON(code) {
+    var text = String(code == null ? "" : code).trim();
     try {
-      return { ok: true, value: JSON.parse(code) };
+      return { ok: true, value: JSON.parse(text) };
     } catch (e) {
+      // 兼容"少写结尾闭合符号"的常见情况
+      var fixed = closeUnbalancedJSON(text);
+      if (fixed && fixed !== text) {
+        try {
+          return { ok: true, value: JSON.parse(fixed) };
+        } catch (e2) {
+          /* 修复无效，按原始错误提示 */
+        }
+      }
       return { ok: false, error: e && e.message ? e.message : "JSON 解析失败" };
     }
   }
 
   function renderCodeSegment(lang, code) {
+    if (isHtmlLang(lang)) {
+      return renderHtmlPreview(code, {});
+    }
     if (lang === "lt-form" || lang === "lt-form-json") {
       var p = parseJSON(code);
       if (!p.ok || !p.value || typeof p.value !== "object") return renderErrorCard("表单 JSON 解析失败：" + (p.error || ""), code);
@@ -726,6 +1099,10 @@
     if (lang === "lt-code") {
       var pm = parseJSON(code);
       if (pm.ok && pm.value && typeof pm.value === "object" && pm.value.code != null) {
+        var innerLang = String(pm.value.language || "").toLowerCase();
+        if (isHtmlLang(innerLang)) {
+          return renderHtmlPreview(String(pm.value.code), { filename: pm.value.filename || "" });
+        }
         return renderCodeCard(pm.value.language || "", String(pm.value.code), { filename: pm.value.filename || "" });
       }
       return renderCodeCard("", code);
@@ -736,20 +1113,20 @@
   // ---------------- 消息处理 ----------------
 
   function processPlainBody(bodyEl) {
+    // formatted_body 场景已经有真实格式节点（加粗/列表等），不再二次处理
+    if (bodyEl.querySelector("strong, em, b, i, code, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, table")) return;
     var raw = bodyEl.textContent || "";
-    if (raw.indexOf(BT) === -1 && raw.indexOf("|") === -1) return;
+    if (raw.indexOf(BT) === -1 && raw.indexOf("|") === -1 && !hasMarkdown(raw)) return;
     var segs = parseSegments(raw);
     var hasRich = segs.some(function (s) {
       return s.kind === "table" || s.kind === "code";
     });
-    if (!hasRich) return;
+    if (!hasRich && !hasMarkdown(raw)) return;
 
     var frag = document.createDocumentFragment();
     segs.forEach(function (s) {
       if (s.kind === "text") {
-        var t = el("div", "lt-rich-text lt-rendered");
-        appendTextWithLinks(t, s.text);
-        frag.appendChild(t);
+        frag.appendChild(renderTextSegment(s.text));
       } else if (s.kind === "table") {
         frag.appendChild(renderTable(s.rows));
       } else if (s.kind === "code") {
@@ -774,7 +1151,7 @@
         if (m) lang = m[1].toLowerCase();
         else if (code.getAttribute("data-lang")) lang = String(code.getAttribute("data-lang")).toLowerCase();
       }
-      if (lang !== "lt-form" && lang !== "lt-chart" && lang !== "lt-code") continue;
+      if (!isHtmlLang(lang) && lang !== "lt-form" && lang !== "lt-chart" && lang !== "lt-code") continue;
       var text = code ? code.textContent : pre.textContent;
       var node = renderCodeSegment(lang, text || html);
       pre.parentNode.replaceChild(node, pre);

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTML 预览</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+      #lt-boot {
+        padding: 16px;
+        font: 12px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: #8a93a3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lt-boot">正在渲染预览…</div>
+    <script>
+      /* 消息里的 HTML 预览容器：主页面通过 postMessage 把待渲染的完整 HTML 发进来，
+         这里用 document.write 重写整篇文档，让页面自带的样式和脚本正常执行。
+         本页由沙箱 iframe 加载，脚本拿不到主应用的数据。 */
+      (function () {
+        "use strict";
+        var rendered = false;
+
+        function reportHeight() {
+          var h = Math.max(
+            document.documentElement ? document.documentElement.scrollHeight : 0,
+            document.body ? document.body.scrollHeight : 0
+          );
+          if (h > 0) {
+            try {
+              parent.postMessage({ type: "lt-html-preview-height", height: h }, "*");
+            } catch (e) {
+              /* ignore */
+            }
+          }
+        }
+
+        function render(html) {
+          if (rendered) return;
+          rendered = true;
+          try {
+            document.open();
+            document.write(html);
+            document.close();
+          } catch (e) {
+            var boot = document.getElementById("lt-boot");
+            if (boot) boot.textContent = "预览失败：" + (e && e.message ? e.message : e);
+            return;
+          }
+          // 先量两次覆盖同步/异步渲染，再轮询一小段时间兜底；后续高度变化交给 ResizeObserver
+          setTimeout(reportHeight, 80);
+          setTimeout(reportHeight, 500);
+          var polls = 0;
+          var timer = setInterval(function () {
+            reportHeight();
+            polls += 1;
+            if (polls >= 10) clearInterval(timer);
+          }, 500);
+          if (window.ResizeObserver) {
+            try {
+              new ResizeObserver(reportHeight).observe(document.documentElement);
+            } catch (e) {
+              /* ignore */
+            }
+          }
+        }
+
+        window.addEventListener("message", function (ev) {
+          if (ev.source !== window.parent) return;
+          var data = ev.data || {};
+          if (data.type === "lt-html-preview") render(String(data.html == null ? "" : data.html));
+        });
+
+        try {
+          parent.postMessage({ type: "lt-html-preview-ready" }, "*");
+        } catch (e) {
+          /* ignore */
+        }
+      })();
+    </script>
+  </body>
+</html>
