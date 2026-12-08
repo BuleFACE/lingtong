@@ -232,6 +232,16 @@ function setupDesktopPlatform() {
   // preload 侧的日志（通道丢弃、注入失败等）
   ipcMain.on('lt:bridge-log', (_event, msg) => logEvent(`bridge ${msg}`));
 
+  // 0) 截图发送：不依赖 DESKTOP_PLATFORM 开关，始终可用
+  const screenshotMod = softModule('./desktop/screenshot');
+  if (screenshotMod && typeof screenshotMod.installScreenshot === 'function') {
+    try {
+      desktop.screenshot = screenshotMod.installScreenshot({ logEvent });
+    } catch (err) {
+      logEvent(`desktop.screenshot install failed: ${err && err.message}`);
+    }
+  }
+
   if (!config.DESKTOP_PLATFORM) {
     logEvent('desktop.platform disabled (LINGTONG_DESKTOP_PLATFORM=0)');
     return;
