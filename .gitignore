@@ -14,6 +14,7 @@ pnpm-debug.log*
 
 # Element shell runtime and build outputs
 client/element-shell/data/
+client/element-shell/data-dev/
 client/element-shell/debug.log
 client/element-shell/**/shell-events.log
 client/element-shell/ElementShell-portable/
