@@ -361,7 +361,27 @@
     paintAvatars();
   }
 
+  // 头像选择器：动态注入配套样式与脚本（与本文件同目录，改这里刷新即生效）。
+  // 本基线 patch.js 不依赖 rich-message / ai-assistant 那套 loader，这里自带一个小注入器。
+  function loadAvatarPicker() {
+    if (!document.getElementById("lt-avatar-picker-css")) {
+      var link = document.createElement("link");
+      link.id = "lt-avatar-picker-css";
+      link.rel = "stylesheet";
+      link.href = "branding/avatar-picker.css?v=1";
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById("lt-avatar-picker-js")) {
+      var script = document.createElement("script");
+      script.id = "lt-avatar-picker-js";
+      script.src = "branding/avatar-picker.js?v=1";
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  }
+
   function start() {
+    loadAvatarPicker();
     sweep();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
