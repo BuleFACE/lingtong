@@ -379,7 +379,7 @@
     // 截图发送（消息工具栏按钮）
     var cap = document.createElement("script");
     cap.id = "lt-capture-js";
-    cap.src = "branding/capture.js?v=3";
+    cap.src = "branding/capture.js?v=4";
     cap.defer = true;
     document.head.appendChild(cap);
   }
