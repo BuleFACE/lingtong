@@ -399,10 +399,26 @@
     document.head.appendChild(js);
   }
 
+  // ---- 头像选择器：设置页入口 ----
+  function loadAvatarPicker() {
+    if (document.getElementById("lt-avatar-picker-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-avatar-picker-css";
+    css.rel = "stylesheet";
+    css.href = "branding/avatar-picker.css?v=1";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-avatar-picker-js";
+    js.src = "branding/avatar-picker.js?v=1";
+    js.defer = true;
+    document.head.appendChild(js);
+  }
+
   function start() {
     sweep();
     loadRichMessage();
     loadAiAssistant();
+    loadAvatarPicker();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
         childList: true,
