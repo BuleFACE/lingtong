@@ -1,0 +1,164 @@
+# OnlyOffice Document Server 9.3（linux/arm64）
+#
+# 部署口径参考 172.28.0.245:/opt/CoorServices/service/docker-compose.yml 的 office 服务：
+#   root 运行、JWT_ENABLED=false、Redis 会话、Data/lib/db/log 四个数据卷、
+#   ./office/default.json 与 ./office/core-fonts/ 两处 :rw 挂载。
+# 两处挂载均已纳入：
+#   - default.json 来自 config/office-default.json.tpl（原样取自服务器，仅把 redis
+#     指向集群内 matrix-redis），渲染成 office-config ConfigMap；
+#   - core-fonts 来自 server/office-fonts/fonts/（98MB 中文字体），打成
+#     dsh-matrix/office-fonts 镜像随离线包交付。
+# 两者都由 initContainer 复制到可写 emptyDir 再挂载，对齐 compose 的 :rw：
+# ConfigMap 只读，docservice 启动脚本会改写 default.json，不能直接挂。
+# 浏览器经同源 /officeserver/ 反代访问（见 38-office-ingress.yaml），
+# 以满足 index.html 的 CSP script-src 'self'，并避免 HTTPS 页面直连 HTTP 被拦。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: office-data
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ${STORAGE_CLASS}
+  resources:
+    requests:
+      storage: ${OFFICE_VOLUME_SIZE}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-onlyoffice
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: onlyoffice
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  replicas: 1
+  # 单 PVC（ReadWriteOnce）：滚动更新会让新旧 Pod 同时挂载，直接用 Recreate
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: matrix-onlyoffice
+  template:
+    metadata:
+      labels:
+        app: matrix-onlyoffice
+    spec:
+      initContainers:
+        # 复用字体镜像里的 sh/cp（已随离线包导入），把只读 ConfigMap 与字体
+        # 复制进可写 emptyDir；docservice 启动脚本需要能改写 default.json。
+        - name: office-init
+          image: ${IMAGE_PREFIX}/office-fonts:${IMAGE_TAG_OFFICE_FONTS}
+          imagePullPolicy: IfNotPresent
+          # 以 root 写 emptyDir，避免基础镜像默认用户导致 cp / chmod 权限不足
+          securityContext:
+            runAsUser: 0
+          command:
+            - sh
+            - -c
+            - >-
+              cp /office-config/default.json /office-runtime/default.json &&
+              chmod 666 /office-runtime/default.json &&
+              mkdir -p /office-fonts-runtime &&
+              cp -a /opt/office-fonts/. /office-fonts-runtime/
+          volumeMounts:
+            - name: office-config
+              mountPath: /office-config
+              readOnly: true
+            - name: office-runtime
+              mountPath: /office-runtime
+            - name: office-fonts
+              mountPath: /office-fonts-runtime
+      containers:
+        - name: onlyoffice
+          image: ${IMAGE_PREFIX}/onlyoffice:${IMAGE_TAG_ONLYOFFICE}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+            - containerPort: 443
+              name: https
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+            - name: JWT_ENABLED
+              value: "${OFFICE_JWT_ENABLED}"
+            - name: JWT_SECRET
+              value: "${OFFICE_JWT_SECRET}"
+            - name: JWT_HEADER
+              value: Authorization
+            - name: REDIS_SERVER_HOST
+              value: "${REDIS_SERVER_HOST}"
+            - name: REDIS_SERVER_PORT
+              value: "${REDIS_SERVER_PORT}"
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: office-data
+              mountPath: /var/www/onlyoffice/Data
+              subPath: data
+            - name: office-data
+              mountPath: /var/lib/onlyoffice
+              subPath: lib
+            - name: office-data
+              mountPath: /var/lib/postgresql
+              subPath: db
+            - name: office-data
+              mountPath: /var/log/onlyoffice
+              subPath: log
+            - name: office-runtime
+              mountPath: /etc/onlyoffice/documentserver/default.json
+              subPath: default.json
+            - name: office-fonts
+              mountPath: /var/www/onlyoffice/documentserver/core-fonts
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 80
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 5
+      volumes:
+        - name: office-data
+          persistentVolumeClaim:
+            claimName: office-data
+        - name: office-config
+          configMap:
+            name: office-config
+        - name: office-runtime
+          emptyDir: {}
+        - name: office-fonts
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lt-onlyoffice
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-onlyoffice
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http

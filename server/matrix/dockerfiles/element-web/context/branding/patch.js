@@ -399,10 +399,27 @@
     document.head.appendChild(js);
   }
 
+  // ---- 我的文件 + OnlyOffice：聊天附件预览/转存、消息列上方入口、文档编辑 ----
+  // 同样是独立文件按需加载；失败不影响基础补丁。
+  function loadMyFiles() {
+    if (document.getElementById("lt-mf-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-mf-css";
+    css.rel = "stylesheet";
+    css.href = "branding/my-files.css?v=17";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-mf-js";
+    js.src = "branding/my-files.js?v=24";
+    js.defer = true;
+    document.head.appendChild(js);
+  }
+
   function start() {
     sweep();
     loadRichMessage();
     loadAiAssistant();
+    loadMyFiles();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
         childList: true,

@@ -28,6 +28,7 @@ release/
 
 ## 当前基线
 
+- 浏览器下载版 Windows x64 安装器：`LingTong-Windows-x64.exe`。随 Docker 和 K3s 离线安装目录发布，部署后通过 `/downloads/` 下载。服务地址在安装向导中填写。
 - 正式安装器：`LingTong-0.1.0-x64-setup-192.168.11.37.exe`
 - 离线总包：`LingTong-Offline-Suite-20261206-r2.7z`
 - 源码快照：`lingtong-source-20261207.zip`（git archive，无历史）

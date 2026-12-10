@@ -1,0 +1,114 @@
+# 令通「我的文件」服务：聊天附件转存、列表、OnlyOffice 编辑器配置与保存回调。
+# 镜像是 COPY-only 的 Python 标准库程序（server/office-files/app.py），
+# 由 scripts/build-only/04-build-office-files.sh 复用 Synapse 基础镜像离线构建。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: office-files-data
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ${STORAGE_CLASS}
+  resources:
+    requests:
+      storage: ${FILES_VOLUME_SIZE}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-office-files
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: office-files
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: matrix-office-files
+  template:
+    metadata:
+      labels:
+        app: matrix-office-files
+    spec:
+      containers:
+        - name: office-files
+          image: ${IMAGE_PREFIX}/office-files:${IMAGE_TAG_OFFICE_FILES}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8090
+              name: http
+          env:
+            - name: PORT
+              value: "8090"
+            - name: DATA_DIR
+              value: /data
+            # 集群内直连 Synapse：whoami 鉴权 + 下载聊天附件（mxc://）
+            - name: MATRIX_HOMESERVER
+              value: http://matrix-synapse:8008
+            # 下面两个地址只给 OnlyOffice docservice 用，不经过 Ingress / TLS：
+            # documentUrl 与 callbackUrl 都指向本服务的集群内 Service。
+            - name: SELF_INTERNAL_BASE
+              value: http://lt-office-files:8090
+            - name: OFFICE_INTERNAL_BASE
+              value: http://lt-onlyoffice:80
+            # 回调里返回的保存 url 若是外部 /officeserver 前缀，改写回集群内地址
+            - name: OFFICE_PUBLIC_BASE
+              value: "${ELEMENT_URL}/officeserver"
+            # 浏览器加载 DocsAPI 的同源前缀（见 38-office-ingress.yaml）
+            - name: OFFICE_API_BASE
+              value: /officeserver/
+            - name: OFFICE_LANG
+              value: zh-CN
+            - name: OFFICE_JWT_ENABLED
+              value: "${OFFICE_JWT_ENABLED}"
+            - name: OFFICE_JWT_SECRET
+              value: "${OFFICE_JWT_SECRET}"
+            - name: MAX_FILE_SIZE
+              value: "${FILES_MAX_SIZE}"
+          volumeMounts:
+            - name: office-files-data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /files-api/health
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /files-api/health
+              port: 8090
+            initialDelaySeconds: 30
+            periodSeconds: 30
+      volumes:
+        - name: office-files-data
+          persistentVolumeClaim:
+            claimName: office-files-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lt-office-files
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+spec:
+  selector:
+    app: matrix-office-files
+  ports:
+    - port: 8090
+      targetPort: 8090
+      name: http

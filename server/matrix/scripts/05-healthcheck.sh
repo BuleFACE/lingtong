@@ -64,6 +64,26 @@ echo "===== 7. 重启次数 ====="
 kubectl -n "$NAMESPACE" get pods --no-headers \
   | awk '{print $1, "restarts="$4}'
 
+echo "===== 8. OnlyOffice / 我的文件 ====="
+if [ "${OFFICE_ENABLED:-true}" = "true" ]; then
+  office_code=$(kubectl -n "$NAMESPACE" exec deployment/matrix-onlyoffice -- \
+    curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:80/healthcheck 2>/dev/null)
+  if [ "${office_code:-000}" = "200" ]; then
+    ok "OnlyOffice /healthcheck 返回 200"
+  else
+    bad "OnlyOffice /healthcheck 状态: ${office_code:-无响应}"
+  fi
+  files_resp=$(kubectl -n "$NAMESPACE" exec deployment/matrix-office-files -- \
+    python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8090/files-api/health', timeout=3).read().decode())" 2>&1)
+  if echo "$files_resp" | grep -q '"ok"'; then
+    ok "我的文件服务 /files-api/health 正常"
+  else
+    bad "我的文件服务不可达: $files_resp"
+  fi
+else
+  echo "  OFFICE_ENABLED=false，跳过"
+fi
+
 echo
 echo "巡检汇总: PASS=$PASS FAIL=$FAIL WARN=$WARN"
 [ "$FAIL" -eq 0 ]

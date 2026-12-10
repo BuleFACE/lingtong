@@ -16,3 +16,20 @@ config=blobs/sha256/e838f9735ec2d77d39992c3484a0391dd6ab898286904c1a8e621d322ceb
 == dsh-matrix-synapse-admin-latest-arm64.tar.gz ==
 config=blobs/sha256/659613fcd5ba37b781d6133b5f6589accc83f97514c29911c2e52ad465849288 arch/os/variant=arm64 linux 
 "architecture":"arm64"
+
+== dsh-matrix-onlyoffice-9.3-arm64.tar.gz ==
+source=172.28.0.245 docker save onlyoffice:9.3 (2026-12-09)
+docker_image_inspect=Architecture=arm64 Os=linux ExposedPorts=80/tcp,443/tcp
+archive_manifest=RepoTags=["onlyoffice:9.3"] Config=blobs/sha256/8b22d991c215eb192bc730606126405cb97df3cfcf9cfd4e690e8b91c42da04d
+config_blob_arch=arm64 linux (证据为源服务器 docker image inspect；归档 config blob 未单独解压复核)
+gzip -t=OK  sha256=0064cce67d2382a4b86f1519d3e1533629baf3b736a41dff39c0375b86cdb2bf
+
+== dsh-matrix-office-files-1.0.0-arm64.tar.gz ==
+source=本地 04-build-office-files.sh 构建（COPY-only，继承 dsh-matrix/synapse:1.166.0 的 arm64 层）
+说明=该 tar 由部署方本地构建，大小与 sha256 随构建机变化，仓库不固化
+
+== dsh-matrix-office-fonts-1.0.0-arm64.tar.gz ==
+source=本地 05-build-office-fonts.sh 构建（COPY-only，继承 dsh-matrix/synapse:1.166.0 的 arm64 层）
+fonts=18 个 .ttf/.otf 字体 + README.md，共 101,985,757 B，取自 172.28.0.245 office/core-fonts/
+default_json=config/office-default.json.tpl，原样取自 172.28.0.245 office/default.json（16,256 B / 635 行）
+说明=该 tar 由部署方本地构建，大小与 sha256 随构建机变化，仓库不固化

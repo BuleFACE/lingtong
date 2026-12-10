@@ -5,6 +5,7 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+.workbuddy
 
 # Node / Electron
 node_modules/
@@ -38,6 +39,8 @@ server/turn/secrets/*.env
 server/llm-bot/data/
 server/llm-bot/__pycache__/
 server/llm-bot/*.pyc
+server/office-files/__pycache__/
+server/office-files/*.pyc
 
 # Installer build inputs/outputs
 installer/formal-installer/app-build/stage/

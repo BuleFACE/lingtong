@@ -15,6 +15,17 @@ redis_version=7-alpine
 coturn_version=4.19.2-r0
 synapse_admin_version=0.11.4
 
+# 文档服务
+onlyoffice_version=9.3
+onlyoffice_image=onlyoffice:9.3
+onlyoffice_default_json=office/default.json
+onlyoffice_core_fonts=office/core-fonts/
+office_files_version=1.0.0
+office_fonts_version=1.0.0
+
+# AI 助手机器人
+llm_bot_version=1.0.0
+
 # 运行时
 k3s_version=v1.30.6+k3s1
 node_version=22.23.2

@@ -1,0 +1,6 @@
+services:
+  element:
+    ports:
+      - '31080:8080'
+    volumes:
+      - ./downloads:/app/downloads:ro
