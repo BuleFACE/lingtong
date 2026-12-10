@@ -19,7 +19,8 @@ fi
 # 1) 校验 sha256（随包提供 SHA256SUMS，仅覆盖 .tar.gz）
 if [ -f "$TARDIR/SHA256SUMS" ]; then
   log "校验 tar.gz 包 sha256 ..."
-  ( cd "$TARDIR" && sha256sum -c SHA256SUMS )
+  # Windows 侧打包可能带 CRLF；sha256sum -c 会把 CR 当成文件名的一部分，先去掉
+  ( cd "$TARDIR" && tr -d '\r' < SHA256SUMS | sha256sum -c - )
 else
   log "未找到 SHA256SUMS，跳过摘要校验。"
 fi
@@ -61,6 +62,10 @@ retag() {
 }
 retag dsh-matrix/coturn:latest          dsh-matrix/coturn:4.19.2-r0
 retag dsh-matrix/synapse-admin:latest   dsh-matrix/synapse-admin:0.11.4
+# OnlyOffice 镜像来自 172.28.0.245（docker save onlyoffice:9.3）；
+# 归档内 tag 随 docker/ctr 版本可能是 onlyoffice:9.3 或 docker.io/library/onlyoffice:9.3
+retag onlyoffice:9.3                    dsh-matrix/onlyoffice:9.3
+retag docker.io/library/onlyoffice:9.3  dsh-matrix/onlyoffice:9.3
 
 # 2) 静态校验：列出已导入的 dsh-matrix 镜像
 echo

@@ -37,16 +37,9 @@ app-build/stage/
 
 删除 `data` 里的登录态、缓存、日志；只留空目录。
 
-### 2. 改地址
+### 2. 服务地址
 
-安装器本身不写地址，地址在 stage 里：
-
-```text
-app-build/stage/resources/app/src/main/config.js
-app-build/stage/resources/app/assets/element-config.json
-```
-
-改 `ELEMENT_URL`、`HOMESERVER_URL`、`base_url`、`server_name`、`permalink_prefix`。`server_name` 是 Matrix 身份，已有账号时不要改。
+同一个安装器可连接不同环境。用户在安装向导中填写下载页显示的 HTTP 或 HTTPS 地址，静默分发可传 `/SERVERURL=地址`。安装器把地址写入程序目录的 `server-url.txt`，桌面端从该服务器读取 Matrix 配置。
 
 ### 3. 准备依赖
 
@@ -64,10 +57,10 @@ app-build/stage/resources/app/assets/element-config.json
 输出：
 
 ```text
-installer/LingTong-0.1.0-x64-setup-192.168.11.37.exe
+installer/LingTong-Windows-x64.exe
 ```
 
-`OutputBaseFilename` 里的 `192.168.11.37` 是硬编码的，换服务端地址时同步改这一行，避免文件名和实际配置不一致。
+将编译好的 EXE 和同名 `.sha256` 文件放入服务端离线包的 `downloads/`，供浏览器直接下载。
 
 > ISS 顶部注释提到 `pwsh build\build-all.ps1`，当前交付目录里没有这个脚本；以上面的 `ISCC` 命令为准。
 
@@ -91,7 +84,8 @@ build-kit/
 ## 静默安装
 
 ```powershell
-.\LingTong-0.1.0-x64-setup-192.168.11.37.exe /VERYSILENT /SUPPRESSMSGBOXES `
+.\LingTong-Windows-x64.exe /VERYSILENT /SUPPRESSMSGBOXES `
+  /SERVERURL=http://192.168.11.37:30180 `
   /NORESTART /TASKS="desktopicon,startup" `
   /DIR="$env:LOCALAPPDATA\LingTong" /LOG="$env:TEMP\lingtong-install.log"
 ```

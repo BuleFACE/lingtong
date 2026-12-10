@@ -84,6 +84,12 @@ function installPlatform(ctx) {
     }
     try {
       const json = JSON.parse(fs.readFileSync(localCopy, 'utf8'));
+      if (require('../config').INSTALL_SERVER_URL) {
+        // The bundled defaults describe a different installation. Only the
+        // selected server can provide its Matrix server_name.
+        delete json.default_server_config;
+        delete json.permalink_prefix;
+      }
       configValue = json;
       log(`config.json loaded from local copy ${localCopy}`);
     } catch (_err) {

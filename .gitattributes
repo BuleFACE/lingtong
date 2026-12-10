@@ -7,12 +7,18 @@
 *.json text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+# sha256sum -c 在 Linux 上会把 CR 当成文件名的一部分，校验清单必须 LF
+SHA256SUMS text eol=lf
 
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.ico binary
 *.bmp binary
+# OnlyOffice core-fonts：字体是二进制资源，不做文本 diff / 不做行尾转换
+*.ttf binary
+*.otf binary
+*.ttc binary
 *.node binary
 *.exe binary
 *.dll binary

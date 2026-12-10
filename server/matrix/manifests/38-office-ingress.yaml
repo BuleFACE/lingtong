@@ -1,0 +1,87 @@
+# OnlyOffice / 文件服务的同源 Ingress。
+#
+# 必须同源（同 host + 同端口）而不是直连 IP:端口：
+#   1) index.html 的 CSP 是 script-src 'self'，外部 api.js 会被拦；
+#   2) 页面走 HTTPS 时直连 HTTP 服务会触发混合内容拦截。
+#
+# /officeserver 用 StripPrefix 去掉前缀后转给 docservice（参考 CoorServices
+# nginx 的 location /officeserver0/ + proxy_pass .../），并用 X-Forwarded-Host
+# 带上 /officeserver，让 OnlyOffice 生成的资源/保存链接自带该前缀。
+# /files-api 直接转发给文件服务（后端路由本身以 /files-api 开头，不剥前缀）。
+#
+# Middleware CRD 的 group 由 02-deploy.sh 按现场 Traefik 版本自动探测，
+# 兼容 traefik.io/v1alpha1（v2.11+/v3）与 traefik.containo.us/v1alpha1（v2 早期）。
+apiVersion: ${TRAEFIK_MIDDLEWARE_GROUP}/v1alpha1
+kind: Middleware
+metadata:
+  name: office-strip
+  namespace: ${NAMESPACE}
+spec:
+  stripPrefix:
+    prefixes:
+      - /officeserver
+---
+apiVersion: ${TRAEFIK_MIDDLEWARE_GROUP}/v1alpha1
+kind: Middleware
+metadata:
+  name: office-headers
+  namespace: ${NAMESPACE}
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Host: "${OFFICE_FORWARDED_HOST}/officeserver"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: matrix-office-ingress
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: ${NAMESPACE}-office-strip@kubernetescrd,${NAMESPACE}-office-headers@kubernetescrd
+spec:
+  tls:
+    - hosts:
+        - ${INGRESS_HOST}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: ${INGRESS_HOST}
+      http:
+        paths:
+          - path: /officeserver
+            pathType: Prefix
+            backend:
+              service:
+                name: lt-onlyoffice
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: matrix-files-ingress
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: lingtong-matrix
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  tls:
+    - hosts:
+        - ${INGRESS_HOST}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: ${INGRESS_HOST}
+      http:
+        paths:
+          - path: /files-api
+            pathType: Prefix
+            backend:
+              service:
+                name: lt-office-files
+                port:
+                  number: 8090

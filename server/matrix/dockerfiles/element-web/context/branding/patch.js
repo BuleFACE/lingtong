@@ -361,8 +361,65 @@
     paintAvatars();
   }
 
+  // ---- 富消息渲染（Markdown 表格 / 图表 / 代码卡片 / 交互表单）----
+  // 独立文件按需加载，避免 patch.js 越写越大；加载失败不影响基础补丁。
+  function loadRichMessage() {
+    if (document.getElementById("lt-rich-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-rich-css";
+    css.rel = "stylesheet";
+    css.href = "branding/rich-message.css?v=3";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-rich-js";
+    js.src = "branding/rich-message.js?v=4";
+    js.defer = true;
+    document.head.appendChild(js);
+
+    // 截图发送（消息工具栏按钮）
+    var cap = document.createElement("script");
+    cap.id = "lt-capture-js";
+    cap.src = "branding/capture.js?v=3";
+    cap.defer = true;
+    document.head.appendChild(cap);
+  }
+
+  // ---- 内置 AI 助手：通讯录入口 + 大模型设置面板 ----
+  function loadAiAssistant() {
+    if (document.getElementById("lt-ai-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-ai-css";
+    css.rel = "stylesheet";
+    css.href = "branding/ai-assistant.css?v=2";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-ai-js";
+    js.src = "branding/ai-assistant.js?v=3";
+    js.defer = true;
+    document.head.appendChild(js);
+  }
+
+  // ---- 我的文件 + OnlyOffice：聊天附件预览/转存、消息列上方入口、文档编辑 ----
+  // 同样是独立文件按需加载；失败不影响基础补丁。
+  function loadMyFiles() {
+    if (document.getElementById("lt-mf-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-mf-css";
+    css.rel = "stylesheet";
+    css.href = "branding/my-files.css?v=17";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-mf-js";
+    js.src = "branding/my-files.js?v=24";
+    js.defer = true;
+    document.head.appendChild(js);
+  }
+
   function start() {
     sweep();
+    loadRichMessage();
+    loadAiAssistant();
+    loadMyFiles();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
         childList: true,

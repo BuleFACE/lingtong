@@ -21,7 +21,8 @@ Traefik Ingress（k3s 自带）
                     Synapse media_store（PVC）
 ```
 
-可选组件：Redis（共享缓存）、Coturn（TURN/STUN 中继）。默认不启用。
+可选组件：Redis（共享缓存，OnlyOffice 协同会话依赖）、Coturn（TURN/STUN 中继）。
+`OFFICE_ENABLED=true`（默认）时部署脚本会自动拉起 Redis、OnlyOffice 9.3 与「我的文件」服务。
 
 ## 2. 前置条件
 
@@ -98,20 +99,27 @@ systemd 单元参考交付包的 `install-k3s.sh`，不要用官方 `install.sh`
 
 ## 5. 导入镜像
 
-把 6 个 arm64 镜像 tar.gz 放到：
+把 9 个 arm64 镜像 tar.gz 放到：
 
 ```text
 /opt/lingtong/server/matrix/images/
 ```
 
-然后：
+其中 `dsh-matrix-office-files-1.0.0-arm64.tar.gz` 与 `dsh-matrix-office-fonts-1.0.0-arm64.tar.gz`
+是本地构建产物（COPY-only，不联网）：先导入原 7 个镜像，再用已导入的 Synapse 基础镜像
+构建并归档，最后整体再导一次。字体文件已在仓库 `server/office-fonts/fonts/`，无需现场再传。
 
 ```bash
 cd /opt/lingtong/server/matrix
-sudo ./scripts/01-load-images.sh
+sudo ./scripts/01-load-images.sh                    # 先导入 7 个（含 onlyoffice:9.3）
+./scripts/build-only/04-build-office-files.sh       # 我的文件服务
+./scripts/build-only/05-build-office-fonts.sh       # OnlyOffice 中文字体包
+# 把两个脚本打印的 sha256 追加到 images/SHA256SUMS（随构建机变化，仓库不固化）
+sudo ./scripts/01-load-images.sh                    # 再导入一次，把两个新镜像也导入
 ```
 
-脚本会先 `sha256sum -c SHA256SUMS`，再用 `gunzip -c | ctr -n k8s.io images import -` 导入，最后把 `coturn:latest`、`synapse-admin:latest` 重打成固定版本 tag。
+脚本会先 `sha256sum -c SHA256SUMS`，再用 `gunzip -c | ctr -n k8s.io images import -` 导入，最后把
+`coturn:latest`、`synapse-admin:latest`、`onlyoffice:9.3` 重打成固定版本 tag。
 
 验证：
 
@@ -128,6 +136,9 @@ dsh-matrix/postgres:16-alpine
 dsh-matrix/redis:7-alpine
 dsh-matrix/coturn:4.19.2-r0
 dsh-matrix/synapse-admin:0.11.4
+dsh-matrix/onlyoffice:9.3
+dsh-matrix/office-files:1.0.0
+dsh-matrix/office-fonts:1.0.0
 ```
 
 如果 `01-load-images.sh` 报 `ctr: content digest ... not found`，先确认 tar.gz 完整，再重试；不要跳过 SHA 校验。
@@ -277,14 +288,20 @@ sudo ./scripts/02-deploy.sh
 3. apply namespace、secret、configmap；
 4. 部署 PostgreSQL、Synapse、Element Web；
 5. 按 `REDIS_ENABLED`、`COTURN_ENABLED`、`ADMIN_ENABLED` 部署可选组件；
-6. apply Ingress；
-7. 等待 rollout。
+6. 按 `OFFICE_ENABLED` 部署 OnlyOffice、我的文件服务和同源反代 Middleware/Ingress
+   （自动探测 Traefik Middleware CRD group；同时创建 `office-config` ConfigMap，
+   由 initContainer 把 `default.json` 与 `core-fonts/` 复制进可写卷后挂载）；
+7. apply Ingress；
+8. 等待 rollout（OnlyOffice 首次启动初始化较久，单独给 600s）。
 
 部署后：
 
 ```bash
 kubectl -n matrix get pods -o wide
 kubectl -n matrix get ingress
+# 文档服务与文件服务的同源入口
+curl -k https://<INGRESS_HOST>:30180/officeserver/healthcheck
+curl -k https://<INGRESS_HOST>:30180/files-api/health
 ```
 
 ## 9. 创建管理员
@@ -440,8 +457,10 @@ docker save dsh-matrix/element-web-lingtong:1.12.36 \
 ## 15. 验收清单
 
 - [ ] `kubectl get nodes` 为 Ready，k3s 版本 ≤ v1.30
-- [ ] 6 个 `dsh-matrix/*` 镜像已导入
+- [ ] 9 个 `dsh-matrix/*` 镜像已导入
 - [ ] `05-healthcheck.sh` 为 `FAIL=0`
+- [ ] `/officeserver/healthcheck` 返回 200，`/files-api/health` 返回 200
+- [ ] 聊天里的 Office 文件可预览、可转存；我的文件面板可编辑保存并发送到聊天
 - [ ] `https://<INGRESS_HOST>:<端口>/` 返回 Element Web
 - [ ] `/_matrix/client/versions` 返回 200
 - [ ] 管理员账号可登录

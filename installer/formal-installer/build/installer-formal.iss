@@ -31,7 +31,7 @@ WizardSmallImageFile=..\branding\wizard-small.bmp
 WizardImageStretch=yes
 ShowLanguageDialog=no
 OutputDir=..\installer
-OutputBaseFilename=LingTong-{#AppVersion}-x64-setup-192.168.11.37
+OutputBaseFilename=LingTong-Windows-x64
 SetupIconFile=..\app-build\stage\resources\app\assets\icon.ico
 
 [Languages]
@@ -54,6 +54,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [UninstallDelete]
 ; 运行期在程序目录生成的调试日志（安装包本身不释放该文件），卸载时一并清掉。
 Type: files; Name: "{app}\debug.log"
+Type: files; Name: "{app}\server-url.txt"
 
 [Code]
 const
@@ -61,6 +62,70 @@ const
 
 var
   KeepUserData: Boolean;
+  ServerPage: TInputQueryWizardPage;
+
+function ValidServerUrl(Value: String): Boolean;
+var
+  Authority, Host, Port: String;
+  I, Separator, PortNumber: Integer;
+begin
+  Result := False;
+  Value := Trim(Value);
+  if Pos('https://', Value) = 1 then
+    Authority := Copy(Value, 9, MaxInt)
+  else if Pos('http://', Value) = 1 then
+    Authority := Copy(Value, 8, MaxInt)
+  else
+    Exit;
+
+  if (Length(Authority) > 0) and (Authority[Length(Authority)] = '/') then
+    Delete(Authority, Length(Authority), 1);
+  Separator := Pos(':', Authority);
+  Host := Authority;
+  if Separator > 0 then begin
+    Host := Copy(Authority, 1, Separator - 1);
+    Port := Copy(Authority, Separator + 1, MaxInt);
+    for I := 1 to Length(Port) do
+      if Pos(Port[I], '0123456789') = 0 then Exit;
+    PortNumber := StrToIntDef(Port, 0);
+    if (PortNumber < 1) or (PortNumber > 65535) then Exit;
+  end;
+  if (Length(Host) = 0) or (Length(Host) > 253) then Exit;
+  for I := 1 to Length(Host) do
+    if Pos(Host[I], 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-') = 0 then Exit;
+  Result := True;
+end;
+
+procedure InitializeWizard;
+begin
+  ServerPage := CreateInputQueryPage(wpSelectDir, '连接令通服务器',
+    '填写下载页显示的服务地址',
+    '例如 http://192.168.1.20:30180，也可以填写管理员提供的 HTTPS 地址。');
+  ServerPage.Add('服务地址：', False);
+  ServerPage.Values[0] := ExpandConstant('{param:SERVERURL|' + GetPreviousData('ServerUrl', '') + '}');
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = ServerPage.ID) and not ValidServerUrl(ServerPage.Values[0]) then begin
+    if not WizardSilent then
+      MsgBox('请输入有效的 HTTP 或 HTTPS 服务地址。', mbError, MB_OK);
+    Result := False;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if not ValidServerUrl(ServerPage.Values[0]) then
+    Result := '请填写有效的令通服务地址。静默安装可使用 /SERVERURL=http://服务器地址:30180。';
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'ServerUrl', Trim(ServerPage.Values[0]));
+end;
 
 function SilentMode: Boolean;
 var
@@ -131,6 +196,8 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then begin
+    if not SaveStringToFile(ExpandConstant('{app}\server-url.txt'), Trim(ServerPage.Values[0]), False) then
+      RaiseException('无法保存令通服务地址。');
     InstallVcRedist;
     SeedAutoStartMeta;
   end;

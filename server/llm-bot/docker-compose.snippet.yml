@@ -1,0 +1,46 @@
+# 追加到 /opt/lingtong/docker-compose.yml 的 llm-bot 服务。
+#
+# 机器人就是一个普通 Matrix 用户，启动后等待别人私聊/邀请它。
+#
+# 先构建镜像（复用已导入的 Synapse 基础镜像，离线可构建）：
+#   docker build -t lingtong/llm-bot:1.0.0 /opt/lingtong/llm-bot
+# 再启动：
+#   docker compose up -d llm-bot
+
+services:
+  llm-bot:
+    image: lingtong/llm-bot:1.0.0
+    container_name: lingtong-llm-bot
+    restart: unless-stopped
+    depends_on:
+      - synapse
+    environment:
+      # ---- Matrix ----
+      MATRIX_HOMESERVER: http://lingtong-synapse:8008
+      MATRIX_SERVER_NAME: "192.168.11.37"
+      MATRIX_BOT_USERNAME: ai-assistant
+      # 留空则在 /data/bot-credentials.json 自动生成并复用随机密码
+      MATRIX_BOT_PASSWORD: ""
+      MATRIX_ALLOW_REGISTRATION: "true"
+      BOT_DISPLAY_NAME: "AI 助手"
+      # 可选：加入公共房间，便于用户目录搜索到机器人
+      DEFAULT_ROOM_ALIAS: "#default:192.168.11.37"
+      WELCOME_ENABLED: "true"
+      # ---- 大模型默认值（也可在 Element 设置里改）----
+      LLM_BASE_URL: ""
+      LLM_API_KEY: ""
+      LLM_MODEL: ""
+      LLM_TEMPERATURE: "0.7"
+      LLM_MAX_TOKENS: "2048"
+      LLM_CONTEXT_MESSAGES: "20"
+      # ---- 设置 API ----
+      ELEMENT_ORIGIN: "http://192.168.11.37:30180"
+      # true：所有登录用户都可以在设置里修改大模型参数（内网便利）
+      # false：仅 Synapse 服务器管理员（users.admin=1）可修改
+      SETTINGS_ALLOW_ALL: "true"
+      DATA_DIR: /data
+      PORT: "8099"
+    volumes:
+      - ./data/llm-bot:/data
+    ports:
+      - "30181:8099"

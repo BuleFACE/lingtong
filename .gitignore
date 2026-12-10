@@ -5,6 +5,7 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+.workbuddy
 
 # Node / Electron
 node_modules/
@@ -14,6 +15,7 @@ pnpm-debug.log*
 
 # Element shell runtime and build outputs
 client/element-shell/data/
+client/element-shell/data-dev/
 client/element-shell/debug.log
 client/element-shell/**/shell-events.log
 client/element-shell/ElementShell-portable/
@@ -34,6 +36,11 @@ server/matrix/certs/
 server/matrix/images/*.tar.gz
 server/matrix/images/*.tar
 server/turn/secrets/*.env
+server/llm-bot/data/
+server/llm-bot/__pycache__/
+server/llm-bot/*.pyc
+server/office-files/__pycache__/
+server/office-files/*.pyc
 
 # Installer build inputs/outputs
 installer/formal-installer/app-build/stage/

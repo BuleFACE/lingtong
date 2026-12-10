@@ -24,8 +24,20 @@ manifests/
   33-redis.yaml                  # StatefulSet + Service（可选，默认关）
   34-coturn.yaml                 # Deployment + Service（可选，默认关）
   35-synapse-admin.yaml          # Deployment + Service（可选开）
+  36-onlyoffice.yaml             # OnlyOffice 9.3 Deployment + Service + PVC（OFFICE_ENABLED）
+  37-office-files.yaml           # 我的文件服务 Deployment + Service + PVC（OFFICE_ENABLED）
+  38-office-ingress.yaml         # Middleware（StripPrefix / X-Forwarded-Host）+ 两个同源 Ingress
   40-ingress.yaml                # Ingress + TLS 两条路径
 ```
+
+`38-office-ingress.yaml` 里 Middleware 的 CRD group 用 `${TRAEFIK_MIDDLEWARE_GROUP}` 占位，
+`02-deploy.sh` 按集群实际注册的 CRD（`traefik.io` / `traefik.containo.us`）自动探测后渲染；
+`OFFICE_FORWARDED_HOST` 留空时从 `ELEMENT_URL` 推导，保证 X-Forwarded-Host 带端口。
+
+`36-onlyoffice.yaml` 依赖两个只读来源，均由 initContainer 复制进可写 emptyDir 后挂载
+（对齐 compose 的 `:rw`）：`office-config` ConfigMap（来自 `config/office-default.json.tpl`，
+由 `02-deploy.sh` 创建，只替换 redis host/port）与 `dsh-matrix/office-fonts:1.0.0`
+（由 `05-build-office-fonts.sh` 从 `server/office-fonts/fonts/` 构建）。
 
 渲染与应用顺序由 `scripts/02-deploy.sh` 完成：脚本内置 awk 渲染函数把模板渲染到 `render/`，再 `kubectl apply -f render/`；目标机无需安装 envsubst / gettext-base。
 
@@ -62,6 +74,8 @@ manifests/
 | Redis | `matrix-redis.matrix.svc` | 6379 | 不对集群外暴露 |
 | Coturn | `matrix-coturn.matrix.svc` | 3478 TCP/UDP、5349 | 3478 UDP/TCP 需节点放行 |
 | Synapse Admin | `matrix-admin.matrix.svc` | 80 | 经 Ingress（建议限内网访问） |
+| OnlyOffice | `lt-onlyoffice.matrix.svc` | 80 | 经 `/officeserver` 同源反代（StripPrefix + X-Forwarded-Host） |
+| 我的文件服务 | `lt-office-files.matrix.svc` | 8090 | 经 `/files-api` 同源反代 |
 
 ## 6. 校验口径
 

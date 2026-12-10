@@ -1082,3 +1082,69 @@ body button[class*="_item_bym9p_"][data-kind="primary"] svg {
 body button[class*="_item_bym9p_"][data-kind="primary"] [class*="_nav-hint_"] svg {
   color: var(--cpd-color-icon-tertiary) !important;
 }
+
+/* ==========================================================================
+   27. 消息输入区边界强化（2026-12-08）
+   原来 composer 完全透明、无描边，输入区和消息列表糊在一起。
+   这里给整行（附件按钮 + 输入区 + 表情/发送按钮）做一个整体卡片：
+   浅底 + 1px 描边 + 大圆角，聚焦时描边转品牌蓝并带一圈浅色光晕；
+   同时给 composer 顶部加一条细分隔线。
+   ========================================================================== */
+
+:root {
+  --lt-composer-bg: #f5f7fb;
+  --lt-composer-border: rgba(27, 29, 34, 0.18);
+  --lt-composer-focus: #4d6bfe;
+  --lt-composer-ring: rgba(77, 107, 254, 0.16);
+}
+
+body.cpd-theme-dark {
+  --lt-composer-bg: #242a34;
+  --lt-composer-border: rgba(235, 238, 242, 0.18);
+  --lt-composer-focus: #7d93ff;
+  --lt-composer-ring: rgba(125, 147, 255, 0.22);
+}
+
+/* 27.1 输入整行作为卡片 */
+body .mx_MessageComposer_row {
+  background: var(--lt-composer-bg) !important;
+  border: 1px solid var(--lt-composer-border) !important;
+  border-radius: 14px !important;
+  padding: 3px 6px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .mx_MessageComposer_row:focus-within {
+  border-color: var(--lt-composer-focus) !important;
+  box-shadow: 0 0 0 3px var(--lt-composer-ring) !important;
+}
+
+/* 27.2 内部不用再画任何底色/描边 */
+body .mx_MessageComposer_row .mx_BasicMessageComposer,
+body .mx_MessageComposer_row .mx_SendMessageComposer,
+body .mx_MessageComposer_row .mx_BasicMessageComposer_input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 27.3 输入区上下留白，光标不贴边框 */
+body .mx_MessageComposer_row .mx_BasicMessageComposer_input {
+  padding: 4px 2px !important;
+  min-height: 30px;
+}
+
+body .mx_SendMessageComposer {
+  margin-right: 4px !important;
+}
+
+/* 27.4 composer 与消息列表之间加一条轻分隔 */
+body .mx_MessageComposer {
+  border-top: 1px solid var(--lt-composer-border) !important;
+  padding-top: 10px !important;
+}
+
+/* 27.5 回复预览与输入卡片贴合 */
+body .mx_MessageComposer .mx_ReplyPreview {
+  margin-bottom: 6px !important;
+}

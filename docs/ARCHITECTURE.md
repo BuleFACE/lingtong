@@ -13,18 +13,31 @@
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ k3s / Traefik Ingress                                       │
-│  /          -> matrix-element:8080（Element Web）           │
-│  /_matrix   -> matrix-synapse:8008（Synapse）               │
-│  /admin     -> matrix-synapse-admin:80（可选）              │
+│  /             -> matrix-element:8080（Element Web）        │
+│  /_matrix      -> matrix-synapse:8008（Synapse）            │
+│  /admin        -> matrix-synapse-admin:80（可选）           │
+│  /officeserver -> lt-onlyoffice:80（OnlyOffice 9.3，同源）  │
+│  /files-api    -> lt-office-files:8090（我的文件服务）      │
 └──────────────────────────┬──────────────────────────────────┘
                            │
         ┌──────────────────┼──────────────────┐
         ▼                  ▼                  ▼
 ┌───────────────┐  ┌───────────────┐  ┌───────────────┐
-│ PostgreSQL 16 │  │ Redis 7（可选）│  │ Coturn（可选） │
-│ 用户/房间/事件 │  │ 缓存/推送     │  │ TURN/STUN     │
+│ PostgreSQL 16 │  │ Redis 7       │  │ Coturn（可选） │
+│ 用户/房间/事件 │  │ OnlyOffice 会话│  │ TURN/STUN     │
 └───────────────┘  └───────────────┘  └───────────────┘
+
+┌───────────────────────────────┐  ┌───────────────────────────────┐
+│ OnlyOffice 9.3                │  │ 我的文件服务                   │
+│ 文档预览 / 编辑 / 保存回调      │  │ 转存 / 列表 / 下载 / 回调落盘   │
+│ 经 /officeserver 同源反代暴露   │◄─┤ SQLite 元数据 + PVC 文件卷      │
+└───────────────────────────────┘  └───────────────────────────────┘
 ```
+
+OnlyOffice 与文件服务之间只用集群内地址互调：docservice 从
+`http://lt-office-files:8090/files-api/office/download/...` 拉取原文，保存时回调
+`.../files-api/office/callback/...`（status=2/6 下载新文件覆盖原文件），
+不经过 Ingress 与 TLS。浏览器只访问同源 `/officeserver/` 与 `/files-api/`。
 
 ## 2. 组件职责
 
@@ -37,7 +50,9 @@
 | Redis | 缓存/推送（可选） | 官方镜像 |
 | Coturn | TURN/STUN 中继（可选） | 官方镜像 + 配置 |
 | Synapse Admin | 管理后台（可选） | 官方镜像 |
-| Traefik | k3s 自带 Ingress | 不改 |
+| OnlyOffice 9.3 | 聊天/我的文件里的 Office 文档预览与编辑 | 官方 arm64 镜像 + 环境变量/数据卷 |
+| 我的文件服务 | 聊天附件转存、文件列表、编辑器配置、保存回调 | 自研（Python 标准库） |
+| Traefik | k3s 自带 Ingress；OnlyOffice 路径需 StripPrefix + X-Forwarded-Host | 加 Middleware |
 
 ## 3. 端口
 
@@ -50,7 +65,9 @@
 | 8080 | Element Web | 集群内 |
 | 8008 | Synapse | 集群内 |
 | 5432 | PostgreSQL | 集群内 |
-| 6379 | Redis | 集群内，可选 |
+| 6379 | Redis | 集群内；OnlyOffice 协同会话依赖，`OFFICE_ENABLED=true` 时自动拉起 |
+| 80 | OnlyOffice docservice | 集群内 `lt-onlyoffice`，对外只经 `/officeserver` 同源反代 |
+| 8090 | 我的文件服务 | 集群内 `lt-office-files`，对外只经 `/files-api` 同源反代 |
 | 3478/5349 | Coturn | UDP/TCP，可选 |
 | 19090 | Synapse metrics | 集群内，可选 |
 

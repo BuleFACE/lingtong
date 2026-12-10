@@ -52,7 +52,7 @@
     
 
       <link rel="icon" href="branding/favicon.ico?v=5" sizes="any">
-    <link rel="stylesheet" href="branding/branding.css?v=33">
+    <link rel="stylesheet" href="branding/branding.css?v=34">
   </head>
   <body style="height: 100%; margin: 0;">
     <noscript>Sorry, Element requires JavaScript to be enabled.</noscript> <!-- TODO: Translate this? -->
@@ -77,7 +77,7 @@
     <div id="mx_Dialog_StaticContainer"></div>
     <div id="mx_Dialog_Container"></div>
     <div id="mx_ContextualMenu_Container"></div>
-    <script defer src="branding/patch.js?v=11"></script>
+    <script defer src="branding/patch.js?v=48"></script>
   </body>
 </html>
 

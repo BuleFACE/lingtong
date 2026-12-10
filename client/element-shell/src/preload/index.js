@@ -243,6 +243,8 @@ function attachObservers() {
 //   来保证按钮单击不受影响（按下去不动就是点击，动了才是拖窗口）。
 const NO_DRAG_ZONES = [
   '#lt-caption',
+  // 截图选区遮罩：这里的拖拽是在画选区，不能被当成"拖动窗口"
+  '.lt-shot-mask',
   '.mx_SpacePanel',
   '.mx_RightPanel',
   '.mx_RoomListPanel header',
@@ -847,6 +849,8 @@ contextBridge.exposeInMainWorld('elementShell', {
     if (typeof callback !== 'function') return;
     ipcRenderer.on('shell:maximized-changed', (_event, payload) => callback(payload));
   },
+  /** 截取主屏，返回 { dataUrl, width, height } 或 { error }（截图发送用）。 */
+  captureScreen: () => ipcRenderer.invoke('lt:screenshot-capture'),
 });
 
 bootstrap();

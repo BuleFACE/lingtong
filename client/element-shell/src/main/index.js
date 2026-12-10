@@ -232,6 +232,16 @@ function setupDesktopPlatform() {
   // preload 侧的日志（通道丢弃、注入失败等）
   ipcMain.on('lt:bridge-log', (_event, msg) => logEvent(`bridge ${msg}`));
 
+  // 0) 截图发送：不依赖 DESKTOP_PLATFORM 开关，始终可用
+  const screenshotMod = softModule('./desktop/screenshot');
+  if (screenshotMod && typeof screenshotMod.installScreenshot === 'function') {
+    try {
+      desktop.screenshot = screenshotMod.installScreenshot({ logEvent });
+    } catch (err) {
+      logEvent(`desktop.screenshot install failed: ${err && err.message}`);
+    }
+  }
+
   if (!config.DESKTOP_PLATFORM) {
     logEvent('desktop.platform disabled (LINGTONG_DESKTOP_PLATFORM=0)');
     return;
@@ -468,7 +478,10 @@ function createMainWindow() {
  * 这里记一个"品牌资源版本"，版本一变就把 HTTP 缓存 + SW + CacheStorage 清一遍；
  * localStorage / IndexedDB 不动，所以登录态和会话密钥不受影响。
  */
-const BRAND_ASSET_VERSION = 5;
+// v8：2026-12-09 「我的文件」入口兼容多 SpacePanel 场景，并加一次性诊断上报，
+// 资源版本随 patch.js 一起递增。版本不递增时客户端不会清 HTTP 缓存 + Service Worker，
+// 会继续吃旧 patch.js/my-files.js，表现为「升级了但界面没变化」。
+const BRAND_ASSET_VERSION = 19;
 
 async function clearStaleBrandCache() {
   try {

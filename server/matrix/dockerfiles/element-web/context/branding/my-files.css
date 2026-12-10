@@ -1,0 +1,329 @@
+/* 令通「我的文件」+ OnlyOffice 预览/编辑 界面。
+   由 patch.js 动态加载；扁平方框风格，无 emoji / 无外部字体。 */
+
+.lt-mf-overlay,
+.lt-office-overlay {
+  --lt-bg: #ffffff;
+  --lt-bg-soft: #f5f7fa;
+  --lt-bg-hover: #eef2f7;
+  --lt-fg: #1f2329;
+  --lt-fg-muted: #6b7280;
+  --lt-border: #d9dee6;
+  --lt-accent: #2f6bff;
+  --lt-danger: #d0342c;
+  --lt-shadow: 0 18px 60px rgba(0, 0, 0, .24);
+  position: fixed;
+  inset: 0;
+  z-index: 90000;
+  background: rgba(15, 20, 30, .48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  color: var(--lt-fg);
+  font-size: 14px;
+}
+
+.cpd-theme-dark .lt-mf-overlay,
+.cpd-theme-dark .lt-office-overlay {
+  --lt-bg: #20242b;
+  --lt-bg-soft: #191d23;
+  --lt-bg-hover: #2b313a;
+  --lt-fg: #e9edf3;
+  --lt-fg-muted: #9aa4b2;
+  --lt-border: #3a424e;
+  --lt-accent: #6d9bff;
+  --lt-danger: #ff7b72;
+  --lt-shadow: 0 18px 60px rgba(0, 0, 0, .55);
+}
+
+/* 左侧底部「我的文件」入口：克隆「消息列」按钮，只收紧上下外边距，
+   让两项底部菜单贴在一起；图标尺寸/颜色继续吃 Element 自己的样式。 */
+.mx_SpacePanel [data-lt-mf-entry] {
+  flex: none;
+  margin-block: 6px 0 !important;
+}
+.mx_SpacePanel [data-lt-mf-entry] > div::before {
+  content: none !important;
+}
+
+/* 聊天文件卡片 / 文件面板：纯图标按钮。
+   class 直接复用相邻「下载」按钮，尺寸、hover、颜色与 Element 原生操作按钮一致；
+   这里只兜底图标尺寸和完成态。 */
+.lt-mf-quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* 与相邻「下载」按钮完全一致：28×28 按钮、20×20 图标 */
+  width: 28px;
+  height: 28px;
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.lt-mf-quick svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+}
+.lt-mf-quick:disabled { cursor: default; opacity: .55; }
+.lt-mf-quick[data-done="1"] { color: #1f9d57; }
+body.cpd-theme-dark .lt-mf-quick[data-done="1"] { color: #57d98b; }
+/* 拿不到 Element 下载按钮 class 时的兜底（例如旧版文件面板） */
+.lt-mf-quick-fallback { color: var(--lt-fg-muted); border-radius: 6px; }
+.lt-mf-quick-fallback:hover { background: var(--lt-hover, rgba(77, 107, 254, .10)); }
+
+/* 面板 */
+.lt-mf-panel {
+  width: min(940px, 92vw);
+  height: min(660px, 86vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--lt-bg);
+  border: 1px solid var(--lt-border);
+  border-radius: 6px;
+  box-shadow: var(--lt-shadow);
+  overflow: hidden;
+}
+.lt-mf-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--lt-border);
+  background: var(--lt-bg-soft);
+}
+.lt-mf-title { font-size: 16px; font-weight: 600; flex: 1; }
+.lt-mf-sub { font-size: 12px; color: var(--lt-fg-muted); }
+.lt-mf-body { flex: 1; overflow: auto; padding: 0; }
+.lt-mf-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--lt-border);
+  background: var(--lt-bg-soft);
+  color: var(--lt-fg-muted);
+  font-size: 12px;
+}
+
+.lt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lt-fg);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+.lt-btn:hover { background: var(--lt-bg-hover); border-color: var(--lt-border); }
+.lt-btn:disabled { opacity: .45; cursor: not-allowed; }
+.lt-btn-primary {
+  color: var(--lt-accent);
+  background: rgba(47, 107, 255, .10);
+  font-weight: 500;
+}
+.lt-btn-primary:hover { background: rgba(47, 107, 255, .18); border-color: transparent; }
+.lt-btn-danger { color: var(--lt-danger); }
+.lt-btn-danger:hover { background: rgba(208, 52, 44, .12); border-color: transparent; }
+.lt-btn-icon { width: 30px; padding: 0; }
+.lt-btn svg { width: 15px; height: 15px; flex: none; }
+
+/* 文件列表 */
+.lt-mf-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.lt-mf-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--lt-fg-muted);
+  background: var(--lt-bg-soft);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lt-border);
+}
+.lt-mf-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--lt-border);
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-mf-table tr:hover td { background: var(--lt-bg-hover); }
+.lt-mf-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lt-mf-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-mf-ext {
+  flex: none;
+  min-width: 38px;
+  padding: 1px 4px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 16px;
+  border: 1px solid var(--lt-border);
+  border-radius: 3px;
+  color: var(--lt-fg-muted);
+  text-transform: uppercase;
+}
+.lt-mf-table td:last-child { overflow: visible; }
+.lt-mf-ops { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
+.lt-mf-empty { padding: 56px 16px; text-align: center; color: var(--lt-fg-muted); }
+.lt-mf-empty strong { display: block; margin-bottom: 6px; color: var(--lt-fg); font-size: 15px; }
+
+/* 房间选择 */
+.lt-mf-rooms { padding: 8px 16px 16px; }
+.lt-mf-rooms input {
+  width: 100%;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--lt-border);
+  border-radius: 4px;
+  background: var(--lt-bg);
+  color: var(--lt-fg);
+  font: inherit;
+}
+.lt-mf-room-list { margin-top: 10px; max-height: 320px; overflow: auto; }
+/* 会话选择分组标题：人员 / 房间 */
+.lt-mf-room-group {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lt-fg-muted);
+  letter-spacing: .02em;
+}
+.lt-mf-room {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--lt-fg);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-mf-room:hover { background: var(--lt-bg-hover); border-color: var(--lt-border); }
+
+/* OnlyOffice 文档抽屉：从右侧覆盖聊天内容区，不做居中弹窗、不加遮罩。
+   左边缘由 JS 按 .mx_RoomView 的实际位置设置，保留左侧会话列表。 */
+.lt-office-overlay {
+  left: 0;
+  z-index: 95000;
+  padding: 0;
+  background: var(--lt-bg);
+  align-items: stretch;
+  justify-content: flex-start;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .18);
+  animation: lt-office-drawer-in .22s ease-out;
+}
+@keyframes lt-office-drawer-in {
+  from { transform: translateX(28px); opacity: .55; }
+  to { transform: translateX(0); opacity: 1; }
+}
+/* Electron 客户端：抽屉顶部贴住窗口上缘，不留空隙 */
+.lt-office-overlay-app { top: 0; }
+/* 抽屉打开时隐藏客户端自绘的最小化/最大化/关闭按钮，
+   右上角只保留抽屉自己的关闭按钮，避免重叠。 */
+body.lt-office-open #lt-caption {
+  display: none !important;
+}
+.lt-office-panel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--lt-bg);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.lt-office-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lt-border);
+  background: var(--lt-bg-soft);
+}
+.lt-office-back { flex: none; color: var(--lt-fg-muted); }
+.lt-office-back:hover { color: var(--lt-fg); }
+.lt-office-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lt-office-mode { font-size: 12px; color: var(--lt-fg-muted); }
+.lt-office-frame { flex: 1; min-height: 0; background: #f1f2f4; }
+.lt-office-frame > div { width: 100%; height: 100%; }
+.lt-office-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--lt-fg-muted);
+}
+
+/* 通用提示：底部居中、深色高对比，操作结果（转存/上传/失败）都足够醒目 */
+.lt-mf-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 100000;
+  max-width: min(560px, 86vw);
+  padding: 14px 22px;
+  border: 1px solid #2c3240;
+  border-radius: 8px;
+  background: #1f2430;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: .2px;
+  animation: lt-mf-toast-in .18s ease-out;
+}
+@keyframes lt-mf-toast-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.lt-mf-toast.lt-mf-toast-error {
+  background: #5a1f26;
+  border-color: #a3303c;
+  color: #fff;
+}
+/* 加载态提示：加密附件解密 / OnlyOffice 启动期间持续显示，直到文档就绪 */
+.lt-mf-toast.lt-mf-toast-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 440px;
+}
+.lt-mf-toast-loading .lt-mf-toast-spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: lt-mf-spin .8s linear infinite;
+}
+@keyframes lt-mf-spin {
+  to { transform: rotate(360deg); }
+}
