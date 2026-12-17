@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    name: JS 语法检查 (node --check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: node --check 全部跟踪的 .js
+        run: |
+          set -e
+          fail=0
+          while IFS= read -r f; do
+            echo "node --check $f"
+            node --check "$f" || fail=1
+          done < <(git ls-files '*.js')
+          exit "$fail"
+
+  build-check:
+    name: 镜像构建检查（不推送）
+    runs-on: ubuntu-latest
+    # 仅做 Dockerfile 可构建性校验；不打标签、不推送任何仓库。
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建 element-web 品牌镜像（不推送）
+        working-directory: server/matrix/dockerfiles/element-web
+        run: docker build -t lingtong-element-web:build-check .
+    # 壳（Electron）镜像暂无 Dockerfile；如后续新增，在此补对应构建检查。
