@@ -361,8 +361,51 @@
     paintAvatars();
   }
 
+  // ---- 富消息渲染（Markdown 表格 / 图表 / 代码卡片 / 交互表单）----
+  // 独立文件按需加载，避免 patch.js 越写越大；加载失败不影响基础补丁。
+  function loadRichMessage() {
+    if (document.getElementById("lt-rich-css")) return;
+    var css = document.createElement("link");
+    css.id = "lt-rich-css";
+    css.rel = "stylesheet";
+    css.href = "branding/rich-message.css?v=1";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.id = "lt-rich-js";
+    js.src = "branding/rich-message.js?v=1";
+    js.defer = true;
+    document.head.appendChild(js);
+
+    // 截图发送（消息工具栏按钮）
+    var cap = document.createElement("script");
+    cap.id = "lt-capture-js";
+    cap.src = "branding/capture.js?v=4";
+    cap.defer = true;
+    document.head.appendChild(cap);
+  }
+
+  // 头像选择器：动态注入配套样式与脚本（与本文件同目录，改这里刷新即生效）。
+  function loadAvatarPicker() {
+    if (!document.getElementById("lt-avatar-picker-css")) {
+      var link = document.createElement("link");
+      link.id = "lt-avatar-picker-css";
+      link.rel = "stylesheet";
+      link.href = "branding/avatar-picker.css?v=1";
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById("lt-avatar-picker-js")) {
+      var script = document.createElement("script");
+      script.id = "lt-avatar-picker-js";
+      script.src = "branding/avatar-picker.js?v=1";
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  }
+
   function start() {
+    loadAvatarPicker();
     sweep();
+    loadRichMessage();
     try {
       new MutationObserver(function () { sweep(); }).observe(document.documentElement, {
         childList: true,

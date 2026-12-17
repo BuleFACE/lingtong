@@ -1,0 +1,258 @@
+/* 令通富消息渲染样式：表格 / 图表 / 代码卡片 / 交互表单。
+   由 patch.js 动态注入，独立于 branding.css，便于单独迭代。 */
+
+.lt-rich-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- 表格 ---------- */
+.lt-table-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--lt-border, #e3e6ec);
+  border-radius: 10px;
+  background: var(--lt-surface, #fff);
+}
+.lt-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lt-table th,
+.lt-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--lt-border, #e3e6ec);
+  white-space: nowrap;
+}
+.lt-table th {
+  background: var(--lt-head-bg, #f6f8fc);
+  font-weight: 600;
+  color: var(--lt-text, #1b1d22);
+}
+.lt-table tr:last-child td {
+  border-bottom: none;
+}
+.lt-table tbody tr:hover td {
+  background: var(--lt-hover, #f8faff);
+}
+
+/* ---------- 卡片外框 ---------- */
+.lt-card {
+  margin: 10px 0;
+  border: 1px solid var(--lt-border, #e3e6ec);
+  border-radius: 12px;
+  background: var(--lt-surface, #fff);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.lt-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--lt-border, #e3e6ec);
+  background: var(--lt-head-bg, #f6f8fc);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lt-muted, #5b6472);
+}
+.lt-card-head .lt-spacer {
+  flex: 1;
+}
+.lt-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--lt-accent-weak, #e8eeff);
+  color: var(--lt-accent, #2f6bff);
+  font-size: 11px;
+  font-weight: 600;
+}
+.lt-card-body {
+  padding: 12px;
+}
+
+/* ---------- 代码卡片 ---------- */
+.lt-code pre {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  max-height: 420px;
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--lt-code-text, #24292f);
+  background: var(--lt-code-bg, #fafbfc);
+}
+.lt-copy {
+  border: 1px solid var(--lt-border, #e3e6ec);
+  background: var(--lt-surface, #fff);
+  color: var(--lt-muted, #5b6472);
+  border-radius: 6px;
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.lt-copy:hover {
+  border-color: var(--lt-accent, #2f6bff);
+  color: var(--lt-accent, #2f6bff);
+}
+
+/* ---------- 图表 ---------- */
+.lt-chart-body {
+  padding: 10px 12px 4px;
+}
+.lt-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lt-chart text {
+  font-size: 11px;
+  fill: var(--lt-muted, #5b6472);
+}
+.lt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 2px 12px 10px;
+  font-size: 11px;
+  color: var(--lt-muted, #5b6472);
+}
+.lt-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 5px;
+}
+
+/* ---------- 表单 ---------- */
+.lt-form-field {
+  margin-bottom: 12px;
+}
+.lt-form-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lt-text, #1b1d22);
+}
+.lt-form-label .lt-req {
+  color: #ef5d6b;
+  margin-left: 3px;
+}
+.lt-input,
+.lt-select,
+.lt-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--lt-text, #1b1d22);
+  background: var(--lt-input-bg, #fff);
+  border: 1px solid var(--lt-border, #e3e6ec);
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+}
+.lt-textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+.lt-input:focus,
+.lt-select:focus,
+.lt-textarea:focus {
+  border-color: var(--lt-accent, #2f6bff);
+  box-shadow: 0 0 0 3px var(--lt-accent-weak, #e8eeff);
+}
+.lt-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.lt-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--lt-text, #1b1d22);
+  cursor: pointer;
+}
+.lt-form-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+.lt-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--lt-accent, #2f6bff);
+  color: #fff;
+}
+.lt-btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.lt-btn-ghost {
+  background: transparent;
+  color: var(--lt-muted, #5b6472);
+  border: 1px solid var(--lt-border, #e3e6ec);
+}
+.lt-hint {
+  font-size: 12px;
+  color: var(--lt-muted, #5b6472);
+}
+.lt-error {
+  font-size: 12px;
+  color: #d92d20;
+}
+
+/* ---------- 解析失败兜底 ---------- */
+.lt-parse-error {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #b42318;
+  background: #fef3f2;
+  border-radius: 8px;
+}
+.lt-raw {
+  margin-top: 6px;
+}
+
+/* ---------- 深色主题 ---------- */
+body.cpd-theme-dark .lt-table-wrap,
+body.cpd-theme-dark .lt-card {
+  --lt-surface: #20242c;
+  --lt-head-bg: #262b34;
+  --lt-border: #333a45;
+  --lt-text: #e8ecf2;
+  --lt-muted: #9aa4b2;
+  --lt-hover: #262d38;
+  --lt-input-bg: #1b1f26;
+  --lt-accent-weak: #1d2b4d;
+  --lt-accent: #6f9bff;
+  --lt-code-bg: #1a1e25;
+  --lt-code-text: #d7dee8;
+}
+body.cpd-theme-dark .lt-input,
+body.cpd-theme-dark .lt-select,
+body.cpd-theme-dark .lt-textarea {
+  color: #e8ecf2;
+}
+body.cpd-theme-dark .lt-copy {
+  background: #262b34;
+  border-color: #333a45;
+  color: #9aa4b2;
+}
+body.cpd-theme-dark .lt-parse-error {
+  background: #3a1d1d;
+  color: #ffb4ab;
+}
